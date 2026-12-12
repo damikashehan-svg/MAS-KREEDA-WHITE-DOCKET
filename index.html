@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAS KREEDA SYNERGY - SAP TEAM | White Docket Management System</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              yellow: '#FACC15',
+              gold: '#EAB308',
+              navy: '#0B132B',
+              dark: '#0F172A',
+              cardDark: '#1E293B',
+              borderDark: '#334155',
+              sap: '#0070F3'
+            }
+          },
+          animation: {
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-slow': 'bounce 2s infinite',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+    }
+
+    /* Lever Arch Spine Hazard Stripes (Matching Physical Rack Photo) */
+    .hazard-stripe-pattern {
+      background: repeating-linear-gradient(
+        -45deg,
+        #fef08a,
+        #fef08a 12px,
+        #e2e8f0 12px,
+        #e2e8f0 24px
+      );
+    }
+    .hazard-stripe-pattern-dark {
+      background: repeating-linear-gradient(
+        -45deg,
+        #eab308,
+        #eab308 12px,
+        #ca8a04 12px,
+        #ca8a04 24px
+      );
+    }
+
+    /* Metal pull ring styling */
+    .metal-ring {
+      background: radial-gradient(circle at 35% 35%, #cbd5e1, #64748b 60%, #1e293b 100%);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 2px rgba(255,255,255,0.2);
+    }
+
+    .metal-ring-hole {
+      background: #0f172a;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.9);
+    }
+
+    /* A4 Print Layout */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-box-sticker, #printable-box-sticker * {
+        visibility: visible;
+      }
+      #printable-box-sticker {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 12mm;
+        background: white !important;
+        color: black !important;
+        display: block !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN HEADER -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Brand & Highlighted SAP TEAM Badge -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700 flex items-center justify-center text-yellow-400 font-extrabold text-xl shadow-md">
+            M
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs uppercase tracking-widest font-black text-slate-500 dark:text-slate-400">MAS KREEDA SYNERGY</span>
+              <!-- HIGHLIGHTED SAP TEAM BADGE -->
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/40 animate-pulse tracking-wide border border-blue-400">
+                ⚡ SAP TEAM ⚡
+              </span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              White Docket File Rack & Box Archive Management System
+            </h1>
+          </div>
+        </div>
+
+        <!-- Controls: Auto-Save Status, Change Log, OneDrive Live Sync Button, Dark Mode Toggle -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Auto-save notification pill -->
+          <div id="auto-save-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors">
+            <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span id="auto-save-text">Local Saved</span>
+          </div>
+
+          <!-- Change Log Button with Activity Badge -->
+          <button id="header-changelog-btn" onclick="openChangeLogModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 shadow-sm transition active:scale-95" title="View Change Log & Revert Actions (වෙනස්කම් සටහන)">
+            <i data-lucide="history" class="w-3.5 h-3.5"></i>
+            <span>📜 Change Log (<span id="header-log-count">0</span>)</span>
+          </button>
+
+          <!-- Interactive OneDrive Online/Offline Status Button (Opens OneDrive Live Sync Popup) -->
+          <button 
+            type="button"
+            id="header-sync-status-badge" 
+            onclick="openOneDriveModal()" 
+            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95"
+            title="Click to configure OneDrive Live Sync DB File"
+          >
+            <span id="header-sync-dot-wrapper" class="relative flex h-2.5 w-2.5">
+              <span id="header-sync-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+            </span>
+            <span id="header-sync-status-text">OneDrive: Offline</span>
+          </button>
+
+          <!-- Dark/Light Mode Switcher -->
+          <button id="theme-toggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Toggle Theme">
+            <i data-lucide="moon" id="theme-moon" class="w-5 h-5 hidden"></i>
+            <i data-lucide="sun" id="theme-sun" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Navigation Tabs (3 Main Tabs) -->
+      <nav class="flex space-x-2 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('rack')" id="tab-btn-rack" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm">
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          <span>1. Live File Rack (ෆයිල් 12 රාක්කය)</span>
+          <span id="tab-rack-cleared-count" class="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-yellow-400 text-slate-950 font-bold">0/12</span>
+        </button>
+
+        <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>2. Box Archive (මාස 3 Retention Tracker)</span>
+          <span id="tab-expired-count" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-xs bg-red-600 text-white font-bold animate-pulse">0</span>
+        </button>
+
+        <button onclick="switchTab('print')" id="tab-btn-print" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>3. A4 Box Sticker Print (පෙට්ටියේ ලේබලය)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- CRITICAL RED ENGLISH ALERT BANNER (WHEN DOCKETS REACH TARGET LIMIT) -->
+    <div id="red-completion-alert" class="hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white p-5 rounded-2xl border-4 border-red-300 dark:border-red-500 shadow-2xl animate-pulse">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-3.5">
+          <div class="p-3 bg-white text-red-600 rounded-2xl font-black shadow-lg flex-shrink-0 animate-bounce">
+            <i data-lucide="alert-octagon" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-black bg-yellow-400 text-slate-950 uppercase tracking-wider">
+                CRITICAL ACTION REQUIRED
+              </span>
+              <span class="text-xs font-semibold text-red-100 uppercase tracking-widest">
+                MAS KREEDA SYNERGY - SAP TEAM
+              </span>
+            </div>
+            <h2 id="red-completion-alert-title" class="text-lg sm:text-xl font-black tracking-tight text-white mt-1">
+              ⚠️ ALERT: 12 WHITE DOCKET DOCUMENTS COMPLETED! PLEASE TRANSFER TO BOX ARCHIVE IMMEDIATELY.
+            </h2>
+            <p id="red-completion-alert-desc" class="text-xs sm:text-sm font-medium text-red-100 mt-0.5">
+              ෆයිල් ලේඛන රාක්කයෙන් අයින් කර අවසන්. මෙම ලේඛන මිටි අලුත් Box එකකට දමා මාස 3 Retention සඳහා ගබඩා කරන්න.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex-shrink-0 w-full lg:w-auto">
+          <button onclick="openArchiveModal()" class="w-full lg:w-auto px-6 py-3.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black rounded-xl text-sm shadow-xl flex items-center justify-center gap-2.5 transition transform active:scale-95">
+            <i data-lucide="package-plus" class="w-5 h-5"></i>
+            <span>📦 Open Box Transfer Menu (Box එකට දමන්න)</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: LIVE FILE RACK (1 to 12 Files) -->
+    <!-- ========================================== -->
+    <section id="tab-rack" class="space-y-6">
+      
+      <!-- Progress Bar & Removal Status Bar -->
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-lg">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Daily White Docket Removal Cycle (ෆයිල් ක්‍රියාවලිය)</h3>
+              <p class="text-xs text-slate-500">දිනය වෙනස් කිරීමට 'Set / Edit Date' ඔබන්න. නව දිනයක් දැමූ විට 'Remove Docket' ස්වයංක්‍රීයව reset වේ.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2">
+            <!-- Customizable Target Box Capacity / Docket Limit -->
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm">
+              <label for="box-limit-input" class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1 cursor-pointer">
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-blue-500"></i>
+                <span>Box Limit:</span>
+              </label>
+              <input 
+                type="number" 
+                id="box-limit-input" 
+                min="1" 
+                max="50" 
+                value="12" 
+                onchange="updateBoxLimit(this.value)" 
+                class="w-12 px-1.5 py-0.5 text-xs font-black font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded text-center text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                title="Change the target docket quantity per box"
+              />
+              <span class="text-[10px] font-semibold text-slate-400">docs</span>
+            </div>
+
+            <span id="cleared-counter-badge" class="px-3 py-1 rounded-full text-xs font-black bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700">
+              0 / 12 Dockets Removed
+            </span>
+
+            <button onclick="clearAllTwelveFiles()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 border border-red-200 dark:border-red-900 flex items-center gap-1 transition" title="Mark all files as removed">
+              <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+              <span>Clear All to Queue</span>
+            </button>
+
+            <!-- CHANGE LOG ACTION BUTTON -->
+            <button id="toolbar-changelog-btn" onclick="openChangeLogModal()" class="px-3.5 py-1.5 text-xs font-black rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 flex items-center gap-1.5 shadow-sm transition active:scale-95" title="View Change Log and Undo/Revert individual actions">
+              <i data-lucide="history" class="w-4 h-4"></i>
+              <span>📜 Change Log (<span id="toolbar-log-count">0</span>)</span>
+            </button>
+
+            <!-- VIEW CURRENT ACCUMULATED BOX QUEUE BUTTON -->
+            <button onclick="openStagingQueueModal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1.5 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition" title="View white dockets accumulated for the next box">
+              <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+              <span>Box Queue (<span id="toolbar-queue-count">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar for files -->
+        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+          <div id="cleared-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- VISUAL 2-SHELF RACK CABINET -->
+      <div class="bg-gradient-to-b from-stone-900 to-stone-950 p-4 sm:p-6 rounded-3xl border-4 border-stone-800 shadow-2xl space-y-6">
+        
+        <!-- Shelf 1: Files 1-01 to 1-06 -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold tracking-wider uppercase text-stone-400 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> TOP SHELF (FILES 1-01 TO 1-06)
+            </span>
+            <span class="text-xs text-stone-500 font-mono">Row 1 (Upper Tier)</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 p-3 bg-stone-950/80 rounded-2xl border-2 border-stone-800/80 shadow-inner" id="shelf-top">
+            <!-- Dynamic Files 1-01 to 1-06 -->
+          </div>
+          <div class="h-3.5 bg-gradient-to-r from-stone-800 via-stone-700 to-stone-800 rounded-sm mt-2 shadow-md border-t border-stone-600"></div>
+        </div>
+
+        <!-- Shelf 2: Files 1-07 to 1-12 -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold tracking-wider uppercase text-stone-400 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> BOTTOM SHELF (FILES 1-07 TO 1-12)
+            </span>
+            <span class="text-xs text-stone-500 font-mono">Row 2 (Lower Tier)</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 p-3 bg-stone-950/80 rounded-2xl border-2 border-stone-800/80 shadow-inner" id="shelf-bottom">
+            <!-- Dynamic Files 1-07 to 1-12 -->
+          </div>
+          <div class="h-4 bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 rounded-b-md mt-2 shadow-inner border-t border-stone-700"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: BOX ARCHIVE & 3-MONTH RETENTION TRACKER -->
+    <!-- ========================================== -->
+    <section id="tab-archive" class="space-y-6 hidden">
+      
+      <!-- Statistics KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">මුළු ගබඩා පෙට්ටි</span>
+            <div id="stat-total-boxes" class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">0</div>
+            <span class="text-xs text-slate-500">Total Boxes Archived</span>
+          </div>
+          <div class="p-3 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl">
+            <i data-lucide="boxes" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">වලංගු කාලයේ පවතින</span>
+            <div id="stat-active-boxes" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">0</div>
+            <span class="text-xs text-slate-500">&lt; 3 Months (Active)</span>
+          </div>
+          <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">ඉක්මනින් කල් ඉකුත්වන</span>
+            <div id="stat-warning-boxes" class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-0.5">0</div>
+            <span class="text-xs text-slate-500">Expiring in &lt; 7 Days</span>
+          </div>
+          <div class="p-3 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-xl">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <!-- Red Reject Card -->
+        <div class="bg-red-50 dark:bg-red-950/40 p-4 rounded-2xl border-2 border-red-300 dark:border-red-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-black text-red-600 dark:text-red-400 uppercase flex items-center gap-1">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> REJECT / ඉවත් කළ යුතු
+            </span>
+            <div id="stat-expired-boxes" class="text-2xl font-black text-red-600 dark:text-red-400 mt-0.5 animate-pulse">0</div>
+            <span class="text-xs font-semibold text-red-700 dark:text-red-300">&ge; මාස 3ක් පරණ පෙට්ටි</span>
+          </div>
+          <div class="p-3 bg-red-100 dark:bg-red-900/60 text-red-600 dark:text-red-300 rounded-xl animate-bounce">
+            <i data-lucide="trash-2" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box List Header & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+          <div class="relative w-full max-w-md">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="box-search-input" oninput="filterBoxes()" placeholder="Search Box (e.g. BOX-2026-003, Officer name or Date)..." class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="box-status-filter" onchange="filterBoxes()" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold focus:outline-none">
+            <option value="ALL">සියලු පෙට්ටි (All Boxes)</option>
+            <option value="ACTIVE">වලංගු පෙට්ටි (Active &lt; 90 Days)</option>
+            <option value="EXPIRED">කල් ඉකුත් වූ රතු පෙට්ටි (Expired &ge; 90 Days)</option>
+          </select>
+
+          <button onclick="openArchiveModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Add Box Archive</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Boxes Cards Grid -->
+      <div id="boxes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically via JavaScript -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="no-boxes-view" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+        <i data-lucide="package-open" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-3"></i>
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">තවමත් කිසිදු Box එකක් ගබඩා කර නොමැත</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+          ෆයිල් රාක්කයේ (File Rack) දින 12 අයින් කල පසු ස්වයංක්‍රීයව මෙහි Box එකක් සාදාගත හැක.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: A4 PRINTABLE BOX STICKER PREVIEW -->
+    <!-- ========================================== -->
+    <section id="tab-print" class="space-y-6 hidden">
+      
+      <!-- Top Action Bar for Print Selection -->
+      <div class="no-print bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-bold text-slate-700 dark:text-slate-300">පෙට්ටියේ ලේබලය තෝරන්න (Select Box):</label>
+          <select id="print-box-selector" onchange="loadBoxToPrintPreview()" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold focus:outline-none">
+            <!-- Box options populated by JS -->
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 flex items-center gap-2 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>A4 Size එකට Print කරන්න</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable A4 Layout Container -->
+      <div class="flex justify-center">
+        <div id="printable-box-sticker" class="w-full max-w-3xl bg-white text-slate-900 p-8 sm:p-10 rounded-2xl shadow-2xl border-4 border-slate-900 transition font-sans">
+          
+          <!-- Header with MAS Kreeda and SAP Team Highlights -->
+          <div class="border-b-4 border-slate-900 pb-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-xs uppercase tracking-widest font-black text-slate-600">MAS KREEDA SYNERGY</div>
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 mt-0.5">
+                  WHITE DOCKET ARCHIVE STORAGE
+                </h2>
+                <div class="text-xs font-semibold text-slate-600 tracking-wider">
+                  STANDARD OPERATING SYSTEM (MOS) COMPLIANT
+                </div>
+              </div>
+
+              <!-- Big Bold SAP TEAM Stamp Badge -->
+              <div class="border-4 border-slate-950 bg-yellow-300 px-4 py-2 rounded-lg text-center transform -rotate-1 shadow-md">
+                <div class="text-[10px] font-black tracking-widest text-slate-900 uppercase">RESPONSIBILITY</div>
+                <div class="text-2xl font-black text-slate-950 tracking-wider">SAP TEAM</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box ID & Barcode Banner -->
+          <div class="my-5 p-4 bg-slate-100 rounded-xl border-2 border-slate-300 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">ARCHIVE BOX IDENTIFIER</span>
+              <div id="print-box-id" class="text-3xl font-black text-slate-900 tracking-wider font-mono">BOX-2026-003</div>
+              <span id="print-capacity-text" class="text-xs font-medium text-slate-600">Removed &amp; Boxed White Docket Bundles</span>
+            </div>
+
+            <!-- SVG Barcode -->
+            <div class="flex flex-col items-end">
+              <svg id="print-barcode-svg" class="w-48 h-12" viewBox="0 0 200 50">
+                <rect x="0" y="0" width="4" height="40" fill="#000" />
+                <rect x="6" y="0" width="2" height="40" fill="#000" />
+                <rect x="10" y="0" width="6" height="40" fill="#000" />
+                <rect x="20" y="0" width="2" height="40" fill="#000" />
+                <rect x="25" y="0" width="8" height="40" fill="#000" />
+                <rect x="36" y="0" width="3" height="40" fill="#000" />
+                <rect x="42" y="0" width="5" height="40" fill="#000" />
+                <rect x="52" y="0" width="2" height="40" fill="#000" />
+                <rect x="58" y="0" width="7" height="40" fill="#000" />
+                <rect x="68" y="0" width="3" height="40" fill="#000" />
+                <rect x="74" y="0" width="4" height="40" fill="#000" />
+                <rect x="82" y="0" width="2" height="40" fill="#000" />
+                <rect x="88" y="0" width="6" height="40" fill="#000" />
+                <rect x="98" y="0" width="4" height="40" fill="#000" />
+                <rect x="105" y="0" width="3" height="40" fill="#000" />
+                <rect x="112" y="0" width="6" height="40" fill="#000" />
+                <rect x="122" y="0" width="2" height="40" fill="#000" />
+                <rect x="128" y="0" width="7" height="40" fill="#000" />
+                <rect x="140" y="0" width="4" height="40" fill="#000" />
+                <rect x="148" y="0" width="3" height="40" fill="#000" />
+                <rect x="155" y="0" width="5" height="40" fill="#000" />
+                <rect x="164" y="0" width="2" height="40" fill="#000" />
+                <rect x="170" y="0" width="6" height="40" fill="#000" />
+                <rect x="180" y="0" width="4" height="40" fill="#000" />
+                <rect x="188" y="0" width="3" height="40" fill="#000" />
+                <rect x="194" y="0" width="5" height="40" fill="#000" />
+              </svg>
+              <span id="print-barcode-text" class="text-[10px] font-mono tracking-widest text-slate-700">BOX-2026-003</span>
+            </div>
+          </div>
+
+          <!-- Stored Date, Stored By & 3-Month Expiry Block -->
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="p-3 bg-blue-50 border-2 border-blue-300 rounded-lg">
+              <span class="text-[10px] font-bold text-blue-900 uppercase">STORED DATE (ගබඩා කළ දිනය)</span>
+              <div id="print-store-date" class="text-base sm:text-lg font-black text-blue-950 font-mono">11/04/2026</div>
+            </div>
+            <!-- STORED BY BADGE IN PRINT STICKER -->
+            <div class="p-3 bg-amber-50 border-2 border-amber-300 rounded-lg">
+              <span class="text-[10px] font-bold text-amber-900 uppercase">STORED BY (ගබඩා කළ පුද්ගලයා)</span>
+              <div id="print-stored-by" class="text-base sm:text-lg font-black text-amber-950 truncate">SAP Team Officer</div>
+            </div>
+            <div class="p-3 bg-red-50 border-2 border-red-300 rounded-lg">
+              <span class="text-[10px] font-bold text-red-900 uppercase">DESTRUCTION (කල් ඉකුත් වන දිනය)</span>
+              <div id="print-expiry-date" class="text-base sm:text-lg font-black text-red-950 font-mono">02/02/2027</div>
+            </div>
+          </div>
+
+          <!-- Docket Date Range Banner -->
+          <div class="bg-amber-100 border-l-4 border-amber-500 p-3 mb-5">
+            <div class="text-xs font-bold text-amber-900">WHITE DOCKET DATE COVERAGE (අඩංගු දින පරාසය):</div>
+            <div id="print-coverage-range" class="text-base font-black text-amber-950 font-mono mt-0.5">
+              10/24/2026 TO 11/04/2026 (12 DOCKETS BUNDLE)
+            </div>
+          </div>
+
+          <!-- Removed & Boxed Dockets Date Breakdown Table -->
+          <div class="mb-6">
+            <div class="text-xs font-black uppercase text-slate-800 tracking-wider mb-2">
+              BOXED DOCKETS BREAKDOWN (Remove කර Box කළ දින සටහන):
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 text-xs" id="print-breakdown-table">
+              <!-- Dynamically populated 2 columns of removed & boxed dockets -->
+            </div>
+          </div>
+
+          <!-- Retention Warning Footer -->
+          <div class="p-3 bg-slate-100 border border-slate-300 rounded-lg text-[11px] text-slate-700 mb-6">
+            <strong>⚠️ RETENTION POLICY INSTRUCTION:</strong> Keep in store archive for strictly <strong>3 Months (90 Days)</strong> from the Stored Date. When the destruction deadline is reached, this box must be flagged as RED, authorized by the SAP Lead, and shredded/recycled according to MAS compliance regulations.
+          </div>
+
+          <!-- Signatures Section with Stored By Officer pre-tagged -->
+          <div class="border-t-2 border-slate-900 pt-6 grid grid-cols-3 gap-6 text-center text-xs">
+            <div>
+              <div class="h-10 border-b border-dashed border-slate-400 flex items-end justify-center pb-1">
+                <span id="print-sig-officer" class="font-bold text-slate-800 text-xs truncate max-w-full">SAP Officer</span>
+              </div>
+              <span class="font-bold text-slate-900 block mt-1">SAP Team Officer</span>
+              <span class="text-[10px] text-slate-500">Prepared & Bundled</span>
+            </div>
+
+            <div>
+              <div class="h-10 border-b border-dashed border-slate-400"></div>
+              <span class="font-bold text-slate-900 block mt-1">Archive Store Keeper</span>
+              <span class="text-[10px] text-slate-500">Location Tagged</span>
+            </div>
+
+            <div>
+              <div class="h-10 border-b border-dashed border-slate-400"></div>
+              <span class="font-bold text-slate-900 block mt-1">Department Head</span>
+              <span class="text-[10px] text-slate-500">Authorized Sign</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ONEDRIVE LIVE SYNC POPUP (OPENED FROM HEADER BUTTON) -->
+  <!-- ============================================================== -->
+  <div id="onedrive-modal" onclick="if(event.target === this) closeOneDriveModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-slate-900/95 border border-slate-700/80 w-full max-w-md rounded-3xl shadow-2xl p-7 sm:p-8 text-center space-y-5 animate-in fade-in">
+      
+      <!-- Solid Blue Cloud Icon (Matching Reference UI) -->
+      <div class="flex justify-center">
+        <div class="w-16 h-16 flex items-center justify-center">
+          <svg class="w-16 h-16 text-blue-500 drop-shadow-[0_4px_14px_rgba(59,130,246,0.45)]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Heading & Subtitle -->
+      <div class="space-y-2">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">
+          OneDrive Live Sync
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Select the <strong class="text-white">same single shared JSON file</strong> from your OneDrive folder on every PC:
+        </p>
+      </div>
+
+      <!-- Live Connection Status Strip inside Popup -->
+      <div id="onedrive-modal-status-box" class="px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-xs font-semibold text-red-300 flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0"></span>
+          <span id="onedrive-modal-status-text" class="truncate">Offline — No OneDrive DB file selected</span>
+        </span>
+        <button id="onedrive-modal-disconnect-btn" onclick="disconnectOneDriveFile()" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300 underline flex-shrink-0">
+          Disconnect
+        </button>
+      </div>
+
+      <!-- 3 Action Buttons -->
+      <div class="space-y-3 pt-1">
+        <!-- 1. Blue Button: Select Existing OneDrive DB File -->
+        <button 
+          type="button"
+          onclick="selectExistingOneDriveFile()" 
+          class="w-full py-3.5 px-5 rounded-xl bg-blue-500 hover:bg-blue-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2.5 transition cursor-pointer"
+        >
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          <span>Select Existing OneDrive DB File</span>
+        </button>
+
+        <!-- 2. Emerald/Green Button: Create New OneDrive DB File -->
+        <button 
+          type="button"
+          onclick="createNewOneDriveFile()" 
+          class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition cursor-pointer"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Create New OneDrive DB File</span>
+        </button>
+
+        <!-- 3. Coral/Red Button: Cancel -->
+        <button 
+          type="button"
+          onclick="closeOneDriveModal()" 
+          class="w-full py-3.5 px-5 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+          <span>Cancel</span>
+        </button>
+      </div>
+
+      <div class="text-[11px] text-slate-400 pt-1 leading-relaxed">
+        Single-file conflict-free sync: writes <strong class="text-slate-200">only when changes are made</strong> &amp; checks for other PC updates every <strong class="text-slate-200">5 seconds</strong>.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: DEDICATED DATE PICKER & EDIT DIALOG (FOR FILE RACK) -->
+  <!-- ============================================================== -->
+  <div id="date-edit-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-in fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2.5 bg-yellow-400 text-slate-950 rounded-xl font-bold shadow-md">
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Set / Edit Docket Date</h3>
+            <span id="date-modal-file-title" class="text-xs text-yellow-600 dark:text-yellow-400 font-mono font-bold">File 1-01</span>
+          </div>
+        </div>
+        <button onclick="closeDateEditModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            White Docket Date (දින දර්ශනය):
+          </label>
+          <input 
+            type="date" 
+            id="modal-date-picker-input" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-yellow-400 rounded-xl font-mono text-sm font-bold text-slate-900 dark:text-white focus:outline-none shadow-sm cursor-pointer"
+          />
+        </div>
+        <div class="p-2.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl text-[11px] text-slate-500 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
+          <span>දිනය Save කල පසු වැරදීමකින් edit වීම වැළැක්වීමට auto-lock වේ.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeDateEditModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
+          Cancel
+        </button>
+        <button onclick="saveModalDate()" class="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md transition transform active:scale-95">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>Save Date</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ARCHIVE 12 FILES TO BOX WITH STORED BY PERSON FIELD -->
+  <!-- ============================================================== -->
+  <div id="archive-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 my-8 animate-in fade-in duration-200">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-amber-500/20 text-amber-500 rounded-xl flex items-center justify-center font-bold flex-shrink-0">
+            <i data-lucide="package" class="w-7 h-7 text-amber-500"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Remove කළ ඩොකට් මිටිය Box එකකට දැමීම</h3>
+            <span class="text-xs text-slate-500 font-medium">MAS KREEDA SYNERGY - 3 Month Retention Archive</span>
+          </div>
+        </div>
+        <button onclick="closeArchiveModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-2xl p-1 leading-none">
+          &times;
+        </button>
+      </div>
+
+      <!-- Form Body -->
+      <div class="space-y-4 text-xs sm:text-sm">
+        
+        <!-- Box Number & Stored By Person -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">Box අංකය (Box Number):</label>
+            <input 
+              type="text" 
+              id="modal-box-number" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-bold font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm shadow-inner"
+            />
+          </div>
+
+          <!-- STORED BY / ගබඩා කළ පුද්ගලයා FIELD -->
+          <div>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-4 h-4 text-amber-500"></i>
+              <span>ගබඩා කළ පුද්ගලයා (Stored By):</span>
+            </label>
+            <input 
+              type="text" 
+              id="modal-box-stored-by" 
+              placeholder="උදා: නිලධාරියාගේ නම / EPF (Officer Name / EPF)" 
+              class="w-full px-3.5 py-2.5 bg-amber-50/50 dark:bg-slate-800/90 border-2 border-amber-400/80 rounded-xl font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm shadow-sm"
+            />
+          </div>
+        </div>
+
+        <!-- 2 Column: From Date & To Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">ආරම්භක දිනය (From Date):</label>
+            <div class="relative">
+              <input 
+                type="date" 
+                id="modal-box-from" 
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm cursor-pointer"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">අවසාන දිනය (To Date):</label>
+            <div class="relative">
+              <input 
+                type="date" 
+                id="modal-box-to" 
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Column: Stored Date & Red 3-Month Expiry Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">ගබඩා කළ දිනය (Stored Date):</label>
+            <input 
+              type="date" 
+              id="modal-box-store-date" 
+              onchange="updateModalExpiryCalculation()" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm cursor-pointer"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-red-600 dark:text-red-400 mb-1.5">මාස 3 කල් ඉකුත්වන දිනය:</label>
+            <input 
+              type="text" 
+              id="modal-box-expiry-date-display" 
+              readonly 
+              class="w-full px-3.5 py-2.5 bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-xl font-extrabold font-mono text-red-600 dark:text-red-400 cursor-not-allowed text-sm"
+            />
+            <input type="hidden" id="modal-box-expiry-date">
+          </div>
+        </div>
+
+        <!-- REMOVED DOCKETS VERIFICATION CHECKLIST -->
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="list-checks" class="w-4 h-4 text-amber-500"></i>
+              <span>Remove කර Box එකට දමන ඩොකට් (Docket Checklist)</span>
+            </span>
+            <button type="button" onclick="toggleCheckAllChecklist()" class="text-[11px] text-blue-600 dark:text-blue-400 font-bold hover:underline">
+              Check All (සියල්ල තෝරන්න)
+            </button>
+          </div>
+
+          <div id="modal-checklist-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
+            <!-- Dynamically populated -->
+          </div>
+          <span class="text-[11px] text-slate-500 block">මෙහි tick කර ඇති Remove කළ දින පමණක් Box Archive සහ A4 Print Label එකේ සටහන් වේ.</span>
+        </div>
+
+        <!-- Remarks Field -->
+        <div>
+          <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">සටහන් / Remarks (Optional):</label>
+          <input 
+            type="text" 
+            id="modal-box-notes" 
+            placeholder="White Docket Batch notes, Shifts, or comments" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm"
+          />
+        </div>
+
+        <!-- Important Notice -->
+        <div class="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 rounded-xl border border-amber-200/80 dark:border-amber-900/40 text-xs text-amber-900 dark:text-amber-300/90 flex items-start gap-2.5">
+          <span class="text-amber-600 dark:text-amber-400 text-base flex-shrink-0">⚠️</span>
+          <div>
+            <strong class="font-bold">වැදගත් මතක් කිරීමක්:</strong>
+            <p class="mt-0.5 leading-relaxed text-[12px] opacity-90">
+              Box එකට මාරු කල පසු Remove කළ ඩොකට් දින ටික Box Archive හා A4 Print Label එකට ස්වයංක්‍රීයව එක්වේ.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button 
+          onclick="closeArchiveModal()" 
+          class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+        >
+          අවලංගු කරන්න (Cancel)
+        </button>
+
+        <button 
+          onclick="confirmArchiveBox()" 
+          class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition transform active:scale-95"
+        >
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>Confirm & Archive to Box</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: CHANGE LOG & AUDIT TRAIL (WITH INDIVIDUAL REVERT/UNDO) -->
+  <!-- ============================================================== -->
+  <div id="changelog-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[85vh] flex flex-col animate-in fade-in">
+      
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-amber-400 text-slate-950 rounded-xl font-bold shadow-md">
+            <i data-lucide="history" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>Change Log (වෙනස්කම් සටහන)</span>
+              <span id="modal-log-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">0 logs</span>
+            </h3>
+            <p class="text-xs text-slate-500">මෙහි ඇති ඕනෑම ක්‍රියාවක් ඉදිරියෙන් ඇති '↩️ Revert' ඔබා පෙර තත්ත්වයට පත් කල හැක.</p>
+          </div>
+        </div>
+        <button onclick="closeChangeLogModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold leading-none p-1">
+          &times;
+        </button>
+      </div>
+
+      <div id="changelog-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
+        <button onclick="clearChangeLogsHistory()" class="text-xs font-semibold text-red-500 hover:underline flex items-center gap-1">
+          <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+          <span>Clear History Log</span>
+        </button>
+        <button onclick="closeChangeLogModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold transition">
+          Close (වසන්න)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: STAGING BOX DOCKET QUEUE VIEWER -->
+  <!-- ============================================================== -->
+  <div id="staging-queue-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[80vh] flex flex-col animate-in fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-blue-500 text-white rounded-xl font-bold shadow-md">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">අයින් කළ ඩොකට් එකතුව (Box Staging Queue)</h3>
+            <span class="text-xs text-slate-500">අලුත් Box එකකට එකතු වන ඩොකට් ලැයිස්තුව</span>
+          </div>
+        </div>
+        <button onclick="closeStagingQueueModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold leading-none p-1">
+          &times;
+        </button>
+      </div>
+
+      <div id="staging-queue-list" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
+        <span id="staging-queue-summary" class="text-xs font-bold text-slate-600 dark:text-slate-400 font-mono">0 Dockets Queued</span>
+        <button onclick="closeStagingQueueModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM REJECT/DISCARD MODAL -->
+  <div id="discard-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border-2 border-red-500 shadow-2xl p-6 space-y-4 animate-in fade-in">
+      <div class="flex items-center gap-3 text-red-600 dark:text-red-400">
+        <div class="p-3 bg-red-100 dark:bg-red-950/80 rounded-2xl">
+          <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-black uppercase tracking-wide">REJECT / DISCARD BOX</h3>
+          <span class="text-xs text-slate-500">මාස 3 Retention කාලය සම්පූර්ණ වී ඇත</span>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+        ඔබට මෙම <strong id="discard-modal-box-id" class="text-red-600 font-mono">BOX-XXX</strong> පෙට්ටිය පද්ධතියෙන් ඉවත් කිරීමට (Discard / Reject) අවශ්‍යද?
+      </p>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="closeDiscardModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+          නැත (Cancel)
+        </button>
+        <button id="discard-confirm-btn" onclick="executeDiscardBox()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-red-500/30">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>ඔව්, Reject කර ඉවත් කරන්න</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC CORE -->
+  <script>
+    const FILE_NAMES = [
+      "1-01", "1-02", "1-03", "1-04", "1-05", "1-06",
+      "1-07", "1-08", "1-09", "1-10", "1-11", "1-12"
+    ];
+
+    const STORAGE_KEY = "mas_kreeda_sap_state_v6";
+
+    // Application State
+    let appState = {
+      rackFiles: {},
+      boxes: [],
+      stagingQueue: [],
+      changeLogs: [],
+      selectedPrintBoxId: null,
+      theme: 'dark',
+      oneDriveConnected: false,
+      boxLimit: 12,
+      lastStoredBy: ''
+    };
+
+    // Single-File Conflict-Free OneDrive File System Access State
+    let oneDriveFileHandle = null;
+    let oneDriveFileName = '';
+    let isWritingToOneDrive = false;
+    let hasUnsavedOneDriveChanges = false;
+    let lastOneDriveModified = 0;
+    let oneDriveAutoSaveInterval = null;
+    let oneDriveDebounceTimer = null;
+
+    let pendingDiscardBoxId = null;
+    let currentlyEditingFile = null;
+
+    function formatDateIso(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDateDisplay(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[1]}/${parts[2]}/${parts[0]}`;
+      }
+      return isoStr;
+    }
+
+    function flashAutoSaveIndicator(customText) {
+      const pill = document.getElementById('auto-save-pill');
+      const txt = document.getElementById('auto-save-text');
+      const isOneDriveOnline = Boolean(oneDriveFileHandle && navigator.onLine);
+      if (txt) {
+        txt.textContent = customText || (isOneDriveOnline ? "OneDrive Saved ✓" : "Local Saved ✓");
+      }
+      if (pill) {
+        pill.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300');
+        setTimeout(() => {
+          pill.classList.remove('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300');
+        }, 1200);
+      }
+    }
+
+    // ========================================================
+    // ONEDRIVE LIVE SYNC MODAL & SINGLE-FILE AUTO-SAVE ENGINE
+    // ========================================================
+    function openOneDriveModal() {
+      updateOneDriveUI();
+      document.getElementById('onedrive-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeOneDriveModal() {
+      document.getElementById('onedrive-modal').classList.add('hidden');
+    }
+
+    function updateOneDriveUI() {
+      const isOnline = Boolean(oneDriveFileHandle && navigator.onLine);
+      appState.oneDriveConnected = isOnline;
+
+      const headerBadge = document.getElementById('header-sync-status-badge');
+      const headerDotWrapper = document.getElementById('header-sync-dot-wrapper');
+      const headerText = document.getElementById('header-sync-status-text');
+
+      const modalStatusBox = document.getElementById('onedrive-modal-status-box');
+      const modalStatusText = document.getElementById('onedrive-modal-status-text');
+      const modalDisconnectBtn = document.getElementById('onedrive-modal-disconnect-btn');
+
+      if (isOnline) {
+        if (headerBadge) {
+          headerBadge.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-sm shadow-emerald-500/10 cursor-pointer transition active:scale-95";
+          headerBadge.title = `Connected to single OneDrive DB: ${oneDriveFileName}`;
+        }
+        if (headerDotWrapper) {
+          headerDotWrapper.innerHTML = `
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          `;
+        }
+        if (headerText) {
+          headerText.textContent = "OneDrive: Online";
+        }
+
+        if (modalStatusBox) {
+          modalStatusBox.className = "px-3.5 py-2.5 rounded-xl bg-emerald-950/70 border border-emerald-700/80 text-xs font-semibold text-emerald-300 flex items-center justify-between gap-2";
+        }
+        if (modalStatusText) {
+          modalStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>Online: ${oneDriveFileName || 'Connected DB'}`;
+        }
+        if (modalDisconnectBtn) {
+          modalDisconnectBtn.classList.remove('hidden');
+        }
+      } else {
+        if (headerBadge) {
+          headerBadge.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95";
+          headerBadge.title = "Click to connect OneDrive DB File";
+        }
+        if (headerDotWrapper) {
+          headerDotWrapper.innerHTML = `
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+          `;
+        }
+        if (headerText) {
+          headerText.textContent = "OneDrive: Offline";
+        }
+
+        if (modalStatusBox) {
+          modalStatusBox.className = "px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-xs font-semibold text-red-300 flex items-center justify-between gap-2";
+        }
+        if (modalStatusText) {
+          const reason = !navigator.onLine 
+            ? "Offline — Network disconnected" 
+            : "Offline — No OneDrive DB file selected";
+          modalStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5"></span>${reason}`;
+        }
+        if (modalDisconnectBtn) {
+          modalDisconnectBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function applyLoadedRemoteState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      if (parsed.rackFiles) appState.rackFiles = parsed.rackFiles;
+      if (Array.isArray(parsed.boxes)) appState.boxes = parsed.boxes;
+      if (Array.isArray(parsed.stagingQueue)) appState.stagingQueue = parsed.stagingQueue;
+      if (Array.isArray(parsed.changeLogs)) appState.changeLogs = parsed.changeLogs;
+      if (parsed.boxLimit) appState.boxLimit = parsed.boxLimit;
+      if (parsed.lastStoredBy !== undefined) appState.lastStoredBy = parsed.lastStoredBy;
+      if (parsed.selectedPrintBoxId) appState.selectedPrintBoxId = parsed.selectedPrintBoxId;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+      const limitInput = document.getElementById('box-limit-input');
+      if (limitInput) limitInput.value = appState.boxLimit || 12;
+
+      renderFileRack();
+      renderBoxes();
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+      updateChangeLogBadges();
+      return true;
+    }
+
+    // Merge remote OneDrive data with pending local edits so no PC ever creates a OneDrive conflict copy
+    function mergeRemoteWithLocalBeforeSave(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+
+      // Merge archived boxes by unique Box ID (preserving both remote and newly added local boxes)
+      if (Array.isArray(remoteData.boxes)) {
+        const localBoxMap = new Map(appState.boxes.map(b => [b.id, b]));
+        remoteData.boxes.forEach(rb => {
+          if (!localBoxMap.has(rb.id)) {
+            appState.boxes.push(rb);
+          }
+        });
+      }
+
+      // Merge changeLogs by unique Log ID (latest 50)
+      if (Array.isArray(remoteData.changeLogs)) {
+        const logMap = new Map();
+        [...(appState.changeLogs || []), ...remoteData.changeLogs].forEach(l => {
+          if (l && l.id && !logMap.has(l.id)) {
+            logMap.set(l.id, l);
+          }
+        });
+        appState.changeLogs = Array.from(logMap.values()).slice(0, 50);
+      }
+    }
+
+    async function selectExistingOneDriveFile() {
+      if (!window.showOpenFilePicker) {
+        showToast("Your browser does not support direct file access. Please use Microsoft Edge or Chrome.", true);
+        return;
+      }
+
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'OneDrive JSON Database File',
+            accept: { 'application/json': ['.json'] }
+          }],
+          multiple: false
+        });
+
+        const perm = await handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          showToast("Read/Write permission is required to auto-save to OneDrive.", true);
+          return;
+        }
+
+        const file = await handle.getFile();
+        const text = await file.text();
+
+        oneDriveFileHandle = handle;
+        oneDriveFileName = handle.name;
+        lastOneDriveModified = file.lastModified;
+        hasUnsavedOneDriveChanges = false;
+
+        let loadedFromRemote = false;
+        if (text && text.trim().length > 0) {
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed && (parsed.rackFiles || parsed.boxes)) {
+              applyLoadedRemoteState(parsed);
+              loadedFromRemote = true;
+            }
+          } catch (parseErr) {
+            console.warn("Selected JSON was empty or non-standard, initializing with current state.");
+          }
+        }
+
+        updateOneDriveUI();
+        startOneDriveAutoSaveLoop();
+
+        // Only write immediately if the file was empty; if it already had shared data, DO NOT overwrite it unnecessarily!
+        if (!loadedFromRemote) {
+          hasUnsavedOneDriveChanges = true;
+          await writeStateToOneDriveFile(true);
+        } else {
+          flashAutoSaveIndicator("OneDrive Synced ✓");
+        }
+
+        closeOneDriveModal();
+        showToast(`🟢 Connected to "${handle.name}" — Single-file auto-save active!`);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error("Select OneDrive file error:", err);
+        if (err.name === 'SecurityError') {
+          showToast("Preview iframe blocks file picker. Open this HTML file directly in Edge/Chrome.", true);
+        } else {
+          showToast("Could not connect OneDrive DB file. Please try again.", true);
+        }
+      }
+    }
+
+    async function createNewOneDriveFile() {
+      if (!window.showSaveFilePicker) {
+        showToast("Your browser does not support direct file creation. Please use Microsoft Edge or Chrome.", true);
+        return;
+      }
+
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'MAS_KREEDA_SAP_White_Docket_DB.json',
+          types: [{
+            description: 'OneDrive JSON Database File',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+
+        const perm = await handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          showToast("Write permission is required to save the OneDrive DB file.", true);
+          return;
+        }
+
+        oneDriveFileHandle = handle;
+        oneDriveFileName = handle.name;
+        hasUnsavedOneDriveChanges = true;
+
+        updateOneDriveUI();
+        startOneDriveAutoSaveLoop();
+        await writeStateToOneDriveFile(true);
+        closeOneDriveModal();
+        showToast(`🟢 Created "${handle.name}" — Auto-saving on changes!`);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error("Create OneDrive file error:", err);
+        if (err.name === 'SecurityError') {
+          showToast("Preview iframe blocks file picker. Open this HTML file directly in Edge/Chrome.", true);
+        } else {
+          showToast("Failed to create OneDrive DB file.", true);
+        }
+      }
+    }
+
+    function disconnectOneDriveFile() {
+      oneDriveFileHandle = null;
+      oneDriveFileName = '';
+      lastOneDriveModified = 0;
+      hasUnsavedOneDriveChanges = false;
+      appState.oneDriveConnected = false;
+      if (oneDriveDebounceTimer) {
+        clearTimeout(oneDriveDebounceTimer);
+        oneDriveDebounceTimer = null;
+      }
+      if (oneDriveAutoSaveInterval) {
+        clearInterval(oneDriveAutoSaveInterval);
+        oneDriveAutoSaveInterval = null;
+      }
+      updateOneDriveUI();
+      showToast("🔴 Disconnected from OneDrive file (Offline Mode).");
+    }
+
+    // Debounced write so rapid clicks batch into ONE clean single-file write (prevents OneDrive PC-name conflict copies)
+    function scheduleOneDriveSave() {
+      if (!oneDriveFileHandle || !navigator.onLine) return;
+      if (oneDriveDebounceTimer) {
+        clearTimeout(oneDriveDebounceTimer);
+      }
+      oneDriveDebounceTimer = setTimeout(() => {
+        oneDriveDebounceTimer = null;
+        if (hasUnsavedOneDriveChanges) {
+          writeStateToOneDriveFile();
+        }
+      }, 1500);
+    }
+
+    async function writeStateToOneDriveFile(isInitialConnect = false) {
+      if (!oneDriveFileHandle) {
+        updateOneDriveUI();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        updateOneDriveUI();
+        return;
+      }
+
+      // Never overwrite OneDrive if there are no unsaved local changes!
+      if (!hasUnsavedOneDriveChanges && !isInitialConnect) {
+        return;
+      }
+
+      // Serialize writes so two writes never overlap
+      if (isWritingToOneDrive) {
+        return;
+      }
+
+      isWritingToOneDrive = true;
+      try {
+        // Before writing, check if another PC updated the file since our last read/write
+        if (!isInitialConnect && lastOneDriveModified > 0) {
+          try {
+            const latestFile = await oneDriveFileHandle.getFile();
+            if (latestFile.lastModified > lastOneDriveModified) {
+              const latestText = await latestFile.text();
+              if (latestText && latestText.trim().length > 0) {
+                const remoteJson = JSON.parse(latestText);
+                mergeRemoteWithLocalBeforeSave(remoteJson);
+              }
+            }
+          } catch (readBeforeWriteErr) {
+            console.warn("Pre-write merge check skipped:", readBeforeWriteErr);
+          }
+        }
+
+        const payload = {
+          ...appState,
+          oneDriveConnected: true,
+          lastSyncedAt: new Date().toISOString()
+        };
+
+        const writable = await oneDriveFileHandle.createWritable({ keepExistingData: false });
+        await writable.write(JSON.stringify(payload, null, 2));
+        await writable.close();
+
+        const updatedFile = await oneDriveFileHandle.getFile();
+        lastOneDriveModified = updatedFile.lastModified;
+        hasUnsavedOneDriveChanges = false;
+
+        updateOneDriveUI();
+        flashAutoSaveIndicator("OneDrive Saved ✓");
+      } catch (err) {
+        console.error("OneDrive auto-save write error:", err);
+        oneDriveFileHandle = null;
+        oneDriveFileName = '';
+        appState.oneDriveConnected = false;
+        updateOneDriveUI();
+        if (!isInitialConnect) {
+          showToast("🔴 OneDrive connection lost! Click 'OneDrive: Offline' to re-select the file.", true);
+        }
+      } finally {
+        isWritingToOneDrive = false;
+        // If new changes arrived while we were writing, schedule one clean follow-up write
+        if (hasUnsavedOneDriveChanges) {
+          scheduleOneDriveSave();
+        }
+      }
+    }
+
+    function startOneDriveAutoSaveLoop() {
+      if (oneDriveAutoSaveInterval) {
+        clearInterval(oneDriveAutoSaveInterval);
+      }
+
+      // Every 5 seconds:
+      // 1) If local changes are pending -> flush save to the single OneDrive file
+      // 2) If NO local changes are pending -> ONLY read/check if another PC updated the file (never blindly overwrite!)
+      oneDriveAutoSaveInterval = setInterval(async () => {
+        if (!oneDriveFileHandle) {
+          updateOneDriveUI();
+          return;
+        }
+
+        if (!navigator.onLine) {
+          updateOneDriveUI();
+          return;
+        }
+
+        if (isWritingToOneDrive) return;
+
+        try {
+          if (hasUnsavedOneDriveChanges) {
+            await writeStateToOneDriveFile();
+            return;
+          }
+
+          // Read-only check when idle so idle PCs NEVER trigger OneDrive sync conflicts
+          const file = await oneDriveFileHandle.getFile();
+          if (lastOneDriveModified > 0 && file.lastModified > lastOneDriveModified) {
+            const remoteText = await file.text();
+            if (remoteText && remoteText.trim().length > 0) {
+              const remoteData = JSON.parse(remoteText);
+              if (remoteData && (remoteData.rackFiles || remoteData.boxes)) {
+                applyLoadedRemoteState(remoteData);
+                lastOneDriveModified = file.lastModified;
+                updateOneDriveUI();
+                flashAutoSaveIndicator("OneDrive Synced ✓");
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("5s OneDrive sync check error:", err);
+          oneDriveFileHandle = null;
+          oneDriveFileName = '';
+          appState.oneDriveConnected = false;
+          updateOneDriveUI();
+          showToast("🔴 OneDrive went Offline! Please re-select the DB file.", true);
+        }
+      }, 5000);
+    }
+
+    // Flush any pending unsaved OneDrive changes immediately if user switches tabs or closes window
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && hasUnsavedOneDriveChanges && oneDriveFileHandle && navigator.onLine) {
+        writeStateToOneDriveFile();
+      }
+    });
+
+    // Listen for browser online/offline network status changes
+    window.addEventListener('offline', () => {
+      updateOneDriveUI();
+      showToast("🔴 Internet Offline! OneDrive status changed to Offline.", true);
+    });
+
+    window.addEventListener('online', () => {
+      updateOneDriveUI();
+      if (oneDriveFileHandle) {
+        showToast("🟢 Back Online! Resuming OneDrive auto-save...");
+        if (hasUnsavedOneDriveChanges) {
+          writeStateToOneDriveFile();
+        }
+      }
+    });
+
+    // ========================================================
+    // CHANGE LOG & UNDO SYSTEM
+    // ========================================================
+    function recordChangeLog(actionType, description) {
+      const snapshot = {
+        rackFiles: JSON.parse(JSON.stringify(appState.rackFiles)),
+        stagingQueue: JSON.parse(JSON.stringify(appState.stagingQueue)),
+        boxes: JSON.parse(JSON.stringify(appState.boxes)),
+        boxLimit: appState.boxLimit,
+        lastStoredBy: appState.lastStoredBy
+      };
+
+      const now = new Date();
+      const newEntry = {
+        id: 'LOG-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+        timestamp: now.toLocaleTimeString(),
+        date: formatDateIso(now),
+        actionType,
+        description,
+        snapshot
+      };
+
+      if (!appState.changeLogs) appState.changeLogs = [];
+      appState.changeLogs.unshift(newEntry);
+
+      if (appState.changeLogs.length > 50) {
+        appState.changeLogs.pop();
+      }
+
+      updateChangeLogBadges();
+    }
+
+    function updateChangeLogBadges() {
+      const count = appState.changeLogs ? appState.changeLogs.length : 0;
+      const headerCount = document.getElementById('header-log-count');
+      const toolbarCount = document.getElementById('toolbar-log-count');
+      const modalBadge = document.getElementById('modal-log-badge');
+
+      if (headerCount) headerCount.textContent = count;
+      if (toolbarCount) toolbarCount.textContent = count;
+      if (modalBadge) modalBadge.textContent = `${count} logs`;
+    }
+
+    function openChangeLogModal() {
+      renderChangeLogsList();
+      document.getElementById('changelog-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeChangeLogModal() {
+      document.getElementById('changelog-modal').classList.add('hidden');
+    }
+
+    function renderChangeLogsList() {
+      const container = document.getElementById('changelog-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!appState.changeLogs || appState.changeLogs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <i data-lucide="clipboard-list" class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2"></i>
+            <p>තවමත් වෙනස්කම් කිසිවක් සටහන් වී නොමැත (No activity recorded yet).</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      appState.changeLogs.forEach((log) => {
+        const item = document.createElement('div');
+        item.className = "p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3 hover:border-amber-400/50 transition";
+
+        let iconName = "file-text";
+        let badgeColor = "bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300";
+
+        if (log.actionType === 'REMOVE_DOCKET') {
+          iconName = "folder-minus";
+          badgeColor = "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
+        } else if (log.actionType === 'SET_DATE') {
+          iconName = "calendar";
+          badgeColor = "bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300";
+        } else if (log.actionType === 'ARCHIVE_BOX') {
+          iconName = "package";
+          badgeColor = "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
+        } else if (log.actionType === 'DISCARD_BOX') {
+          iconName = "trash-2";
+          badgeColor = "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300";
+        }
+
+        item.innerHTML = `
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="p-2 rounded-lg ${badgeColor} flex-shrink-0 mt-0.5">
+              <i data-lucide="${iconName}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono text-slate-400 font-semibold">${log.timestamp} (${log.date})</span>
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${badgeColor}">${log.actionType}</span>
+              </div>
+              <p class="font-bold text-slate-800 dark:text-slate-100 mt-0.5 break-words">${log.description}</p>
+            </div>
+          </div>
+
+          <button 
+            onclick="revertChangeLogAction('${log.id}')"
+            class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1 shadow-sm transition transform active:scale-95 flex-shrink-0"
+            title="Revert state to this point"
+          >
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+            <span>↩️ Revert / Undo</span>
+          </button>
+        `;
+
+        container.appendChild(item);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function revertChangeLogAction(logId) {
+      const targetIndex = appState.changeLogs.findIndex(l => l.id === logId);
+      if (targetIndex === -1) return;
+
+      const targetLog = appState.changeLogs[targetIndex];
+      const snapshot = targetLog.snapshot;
+
+      appState.rackFiles = JSON.parse(JSON.stringify(snapshot.rackFiles));
+      appState.stagingQueue = JSON.parse(JSON.stringify(snapshot.stagingQueue || []));
+      appState.boxes = JSON.parse(JSON.stringify(snapshot.boxes || []));
+      appState.boxLimit = snapshot.boxLimit || 12;
+      appState.lastStoredBy = snapshot.lastStoredBy || '';
+
+      appState.changeLogs.splice(0, targetIndex + 1);
+      recordChangeLog('REVERT', `Reverted back to state before: ${targetLog.description}`);
+
+      persistState();
+      renderFileRack();
+      renderBoxes();
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+      renderChangeLogsList();
+      updateChangeLogBadges();
+
+      const limitInput = document.getElementById('box-limit-input');
+      if (limitInput) limitInput.value = appState.boxLimit;
+
+      showToast(`↩️ Reverted successfully: ${targetLog.description}`);
+    }
+
+    function clearChangeLogsHistory() {
+      appState.changeLogs = [];
+      persistState();
+      renderChangeLogsList();
+      updateChangeLogBadges();
+      showToast("Change log history cleared.");
+    }
+
+    // Staging Queue
+    function openStagingQueueModal() {
+      renderStagingQueueList();
+      document.getElementById('staging-queue-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeStagingQueueModal() {
+      document.getElementById('staging-queue-modal').classList.add('hidden');
+    }
+
+    function renderStagingQueueList() {
+      const container = document.getElementById('staging-queue-list');
+      const summary = document.getElementById('staging-queue-summary');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const queue = appState.stagingQueue || [];
+      if (summary) summary.textContent = `${queue.length} / ${appState.boxLimit} Dockets Queued`;
+
+      if (queue.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <i data-lucide="package-open" class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2"></i>
+            <p>තවමත් කිසිදු docket එකක් queue එකට එකතු වී නැත.</p>
+            <span class="text-[11px] text-slate-500">ෆයිල් රාක්කයෙන් 'Remove Docket' ඔබා මෙහි තැන්පත් කරන්න.</span>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      queue.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = "p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs font-mono">
+              ${index + 1}
+            </span>
+            <div>
+              <div class="font-black font-mono text-slate-900 dark:text-white">FILE ${item.fileNo}</div>
+              <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400 font-bold">Date: ${item.date}</div>
+            </div>
+          </div>
+          <button onclick="removeIndividualQueuedDocket('${item.id}')" class="px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg text-xs font-bold transition flex items-center gap-1" title="Remove this docket from box queue">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Remove</span>
+          </button>
+        `;
+        container.appendChild(row);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function removeIndividualQueuedDocket(docketId) {
+      const idx = (appState.stagingQueue || []).findIndex(d => d.id === docketId);
+      if (idx === -1) return;
+
+      const removedItem = appState.stagingQueue[idx];
+      recordChangeLog('REMOVE_FROM_QUEUE', `Removed File ${removedItem.fileNo} [${removedItem.date}] from Box Queue`);
+      appState.stagingQueue.splice(idx, 1);
+
+      persistState();
+      renderStagingQueueList();
+      updateRackStatusMetrics();
+      showToast(`Removed File ${removedItem.fileNo} docket from box queue.`);
+    }
+
+    // Initialize Default State
+    function initializeDefaultState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = JSON.parse(saved);
+          if (!appState.boxLimit) appState.boxLimit = 12;
+          if (!appState.stagingQueue) appState.stagingQueue = [];
+          if (!appState.changeLogs) appState.changeLogs = [];
+          if (!appState.lastStoredBy) appState.lastStoredBy = '';
+          appState.oneDriveConnected = false; // Always starts Offline until file is selected in session
+          return;
+        } catch(e) {
+          console.warn("Storage parse error, resetting state.");
+        }
+      }
+
+      appState.boxLimit = 12;
+      appState.stagingQueue = [];
+      appState.changeLogs = [];
+      appState.lastStoredBy = '';
+      appState.oneDriveConnected = false;
+
+      const today = new Date();
+      FILE_NAMES.forEach((fileName, index) => {
+        const d = new Date(today);
+        d.setDate(today.getDate() - (11 - index));
+        appState.rackFiles[fileName] = {
+          date: formatDateIso(d),
+          isCleared: false,
+          notes: "White Docket Shift Batch"
+        };
+      });
+
+      const sampleDockets1 = FILE_NAMES.map((fn, idx) => {
+        const d = new Date("2026-07-15");
+        d.setDate(d.getDate() + idx);
+        return { id: 'SAMPLE-1-' + fn, fileNo: fn, date: formatDateIso(d) };
+      });
+
+      const expiredStoreDate = new Date(today);
+      expiredStoreDate.setDate(today.getDate() - 95);
+      const expiredDate = new Date(expiredStoreDate);
+      expiredDate.setDate(expiredStoreDate.getDate() + 90);
+
+      appState.boxes.push({
+        id: "BOX-2026-001",
+        fromDate: "2026-07-15",
+        toDate: "2026-07-26",
+        storeDate: formatDateIso(expiredStoreDate),
+        expiryDate: formatDateIso(expiredDate),
+        storedBy: "SAP Officer 01",
+        notes: "MAS Kreeda Synergy - Expired Box for disposal",
+        filesSnapshot: { ...appState.rackFiles },
+        dockets: sampleDockets1
+      });
+
+      const sampleDockets2 = FILE_NAMES.map((fn, idx) => {
+        const d = new Date("2026-10-10");
+        d.setDate(d.getDate() + idx);
+        return { id: 'SAMPLE-2-' + fn, fileNo: fn, date: formatDateIso(d) };
+      });
+
+      const activeStoreDate = new Date(today);
+      activeStoreDate.setDate(today.getDate() - 15);
+      const activeExpiry = new Date(activeStoreDate);
+      activeExpiry.setDate(activeStoreDate.getDate() + 90);
+
+      appState.boxes.push({
+        id: "BOX-2026-002",
+        fromDate: "2026-10-10",
+        toDate: "2026-10-21",
+        storeDate: formatDateIso(activeStoreDate),
+        expiryDate: formatDateIso(activeExpiry),
+        storedBy: "SAP Officer 02",
+        notes: "Active White Docket Box",
+        filesSnapshot: { ...appState.rackFiles },
+        dockets: sampleDockets2
+      });
+
+      appState.selectedPrintBoxId = appState.boxes[1]?.id || appState.boxes[0]?.id;
+    }
+
+    // Render Rack
+    function renderFileRack() {
+      const topContainer = document.getElementById('shelf-top');
+      const bottomContainer = document.getElementById('shelf-bottom');
+      if (!topContainer || !bottomContainer) return;
+
+      topContainer.innerHTML = '';
+      bottomContainer.innerHTML = '';
+
+      FILE_NAMES.forEach((fileName, idx) => {
+        const fileData = appState.rackFiles[fileName] || { date: '', isCleared: false, notes: '' };
+        const isTop = idx < 6;
+        const targetContainer = isTop ? topContainer : bottomContainer;
+
+        const card = document.createElement('div');
+        const isRemoved = fileData.isCleared;
+
+        card.className = `flex flex-col items-center bg-stone-950 rounded-xl p-2.5 sm:p-3 border transition-all duration-200 group relative ${
+          isRemoved ? 'border-amber-400/80 shadow-amber-500/10' : 'border-stone-800 hover:border-yellow-400/40 shadow-xl'
+        }`;
+
+        card.innerHTML = `
+          <!-- Physical Binder Spine Design -->
+          <div class="w-full flex flex-col rounded-lg overflow-hidden border-2 ${isRemoved ? 'border-amber-400/60' : 'border-stone-700'} bg-stone-900 shadow-2xl relative">
+            
+            <div class="hazard-stripe-pattern p-2 text-center text-slate-900 border-b-2 border-stone-800">
+              <div class="text-[9px] font-black uppercase tracking-tighter leading-none text-slate-800">
+                MAS KREEDA
+              </div>
+              <div class="text-[8px] font-bold tracking-tight text-slate-700 leading-none">
+                SYNERGY
+              </div>
+              
+              <div class="text-2xl font-black text-slate-950 tracking-wider my-0.5 transform scale-y-110">
+                SAP
+              </div>
+
+              <div class="text-[7.5px] font-extrabold uppercase tracking-tight text-slate-900 leading-tight border-t border-slate-700/30 pt-0.5">
+                FOR FILING<br>WHITE DOCKET
+              </div>
+            </div>
+
+            <div class="bg-yellow-200 text-slate-950 text-center py-2 px-1 border-b-2 border-stone-800 relative">
+              <span class="text-[10px] text-slate-500 font-mono block -mb-0.5">FILE NO</span>
+              <span class="text-xl sm:text-2xl font-black tracking-tight font-mono text-slate-950">
+                ${fileName}
+              </span>
+
+              <div class="mt-0.5 flex items-center justify-center gap-1 text-[8px] font-bold text-slate-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                <span>MOS SYSTEM</span>
+              </div>
+            </div>
+
+            <div class="py-2.5 bg-stone-900 flex justify-center items-center">
+              <div class="w-7 h-7 rounded-full metal-ring flex items-center justify-center p-1">
+                <div class="w-4 h-4 rounded-full metal-ring-hole flex items-center justify-center">
+                  <span class="text-[6px] text-stone-500 font-mono">PULL</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="py-1 px-1.5 text-center text-[10px] font-bold ${
+              isRemoved 
+                ? 'bg-amber-500 text-slate-950 animate-pulse' 
+                : 'bg-stone-800 text-stone-400'
+            }">
+              ${isRemoved ? '✓ DOCKET REMOVED' : 'FILING ACTIVE'}
+            </div>
+
+          </div>
+
+          <!-- Controls -->
+          <div class="w-full mt-2.5 space-y-1.5">
+            <div class="relative flex items-center bg-stone-900 border border-stone-700 rounded-lg overflow-hidden px-2 py-1 select-none">
+              <i data-lucide="lock" class="w-3 h-3 text-stone-400 mr-1.5 flex-shrink-0" title="Date is locked to prevent accidental edit"></i>
+              <span class="text-xs font-mono font-bold text-yellow-300 truncate tracking-tight">
+                ${fileData.date || 'No Date Set'}
+              </span>
+            </div>
+
+            <button 
+              onclick="openDateEditModal('${fileName}')"
+              class="w-full py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-yellow-300 border border-stone-700 hover:border-yellow-400 flex items-center justify-center gap-1.5 transition shadow-sm"
+              title="Click here to safely set or change this file date"
+            >
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-yellow-400"></i>
+              <span>📅 Set / Edit Date</span>
+            </button>
+
+            <button 
+              onclick="toggleRemoveDocket('${fileName}')" 
+              class="w-full py-1.5 px-1 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm ${
+                isRemoved
+                  ? 'bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-600'
+                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950 active:scale-95'
+              }"
+            >
+              <i data-lucide="${isRemoved ? 'check' : 'folder-minus'}" class="w-3.5 h-3.5"></i>
+              <span>${isRemoved ? '✓ Docket Removed' : 'Remove Docket'}</span>
+            </button>
+          </div>
+        `;
+
+        targetContainer.appendChild(card);
+      });
+
+      updateRackStatusMetrics();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDateEditModal(fileName) {
+      currentlyEditingFile = fileName;
+      const fileData = appState.rackFiles[fileName] || { date: '' };
+      
+      document.getElementById('date-modal-file-title').textContent = `File ${fileName} (White Docket)`;
+      document.getElementById('modal-date-picker-input').value = fileData.date || formatDateIso(new Date());
+      document.getElementById('date-edit-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDateEditModal() {
+      currentlyEditingFile = null;
+      document.getElementById('date-edit-modal').classList.add('hidden');
+    }
+
+    function saveModalDate() {
+      if (!currentlyEditingFile) return;
+      const newDate = document.getElementById('modal-date-picker-input').value;
+      if (!newDate) {
+        showToast("Please pick a valid date!", true);
+        return;
+      }
+
+      if (!appState.rackFiles[currentlyEditingFile]) {
+        appState.rackFiles[currentlyEditingFile] = { isCleared: false };
+      }
+
+      const prevDate = appState.rackFiles[currentlyEditingFile].date;
+      recordChangeLog('SET_DATE', `Updated date on File ${currentlyEditingFile} to ${newDate} (was: ${prevDate || 'none'})`);
+
+      appState.rackFiles[currentlyEditingFile].date = newDate;
+      appState.rackFiles[currentlyEditingFile].isCleared = false;
+
+      persistState();
+      renderFileRack();
+      closeDateEditModal();
+      showToast(`Date for File ${currentlyEditingFile} updated to ${newDate}.`);
+    }
+
+    function toggleRemoveDocket(fileName) {
+      const file = appState.rackFiles[fileName];
+      if (!file) return;
+
+      if (!file.isCleared) {
+        const docketDate = file.date || formatDateIso(new Date());
+        const queuedItem = {
+          id: 'DQ-' + Date.now() + '-' + fileName,
+          fileNo: fileName,
+          date: docketDate,
+          removedAt: new Date().toISOString()
+        };
+
+        if (!appState.stagingQueue) appState.stagingQueue = [];
+        appState.stagingQueue.push(queuedItem);
+
+        file.isCleared = true;
+        recordChangeLog('REMOVE_DOCKET', `Removed white docket from File ${fileName} [Date: ${docketDate}] -> Added to Box Queue`);
+        showToast(`File ${fileName} docket (${docketDate}) saved into Box Queue!`);
+      } else {
+        file.isCleared = false;
+        recordChangeLog('UNREMOVE_DOCKET', `Returned File ${fileName} to active filing status`);
+        showToast(`File ${fileName} returned to active filing.`);
+      }
+
+      persistState();
+      renderFileRack();
+    }
+
+    function clearAllTwelveFiles() {
+      if (!appState.stagingQueue) appState.stagingQueue = [];
+
+      FILE_NAMES.forEach(fn => {
+        const file = appState.rackFiles[fn];
+        if (file && !file.isCleared) {
+          file.isCleared = true;
+          appState.stagingQueue.push({
+            id: 'DQ-' + Date.now() + '-' + fn,
+            fileNo: fn,
+            date: file.date || formatDateIso(new Date()),
+            removedAt: new Date().toISOString()
+          });
+        }
+      });
+
+      recordChangeLog('CLEAR_ALL', `Cleared all available files to Box Queue (Total in queue: ${appState.stagingQueue.length})`);
+      persistState();
+      renderFileRack();
+      showToast("All 12 files added to Box Queue!");
+    }
+
+    function updateRackStatusMetrics() {
+      const redAlertElem = document.getElementById('red-completion-alert');
+      const redAlertTitle = document.getElementById('red-completion-alert-title');
+      const redAlertDesc = document.getElementById('red-completion-alert-desc');
+      const counterBadge = document.getElementById('cleared-counter-badge');
+      const tabBadge = document.getElementById('tab-rack-cleared-count');
+      const progressBar = document.getElementById('cleared-progress-bar');
+      const queueBtnCount = document.getElementById('toolbar-queue-count');
+
+      const targetLimit = appState.boxLimit || 12;
+      const accumulatedCount = (appState.stagingQueue || []).length;
+
+      if (counterBadge) counterBadge.textContent = `${accumulatedCount} / ${targetLimit} Dockets Removed`;
+      if (tabBadge) tabBadge.textContent = `${accumulatedCount}/${targetLimit}`;
+      if (queueBtnCount) queueBtnCount.textContent = accumulatedCount;
+
+      const percent = Math.min(100, Math.round((accumulatedCount / targetLimit) * 100));
+      if (progressBar) progressBar.style.width = `${percent}%`;
+
+      if (redAlertTitle) {
+        redAlertTitle.textContent = `⚠️ ALERT: ${targetLimit} WHITE DOCKET DOCUMENTS COMPLETED! PLEASE TRANSFER TO BOX ARCHIVE IMMEDIATELY.`;
+      }
+      if (redAlertDesc) {
+        redAlertDesc.textContent = `ෆයිල් ලේඛන ${targetLimit}ක් රාක්කයෙන් අයින් කර Box Queue එකෙහි සුරක්ෂිතව ඇත. කරුණාකර අලුත් Box එකකට මාරු කරන්න.`;
+      }
+
+      if (accumulatedCount >= targetLimit) {
+        if (redAlertElem) redAlertElem.classList.remove('hidden');
+      } else {
+        if (redAlertElem) redAlertElem.classList.add('hidden');
+      }
+    }
+
+    function updateBoxLimit(val) {
+      const num = parseInt(val, 10);
+      if (isNaN(num) || num < 1) {
+        showToast("Please enter a valid positive number for Box limit!", true);
+        const limitInput = document.getElementById('box-limit-input');
+        if (limitInput) limitInput.value = appState.boxLimit || 12;
+        return;
+      }
+      recordChangeLog('CHANGE_LIMIT', `Changed target Box capacity from ${appState.boxLimit} to ${num} dockets`);
+      appState.boxLimit = num;
+      persistState();
+      updateRackStatusMetrics();
+      showToast(`Target box capacity set to ${num} dockets!`);
+    }
+
+    // Modal Dialog: Archive Box
+    function openArchiveModal() {
+      const modal = document.getElementById('archive-modal');
+      const boxNumInput = document.getElementById('modal-box-number');
+      const fromInput = document.getElementById('modal-box-from');
+      const toInput = document.getElementById('modal-box-to');
+      const storeDateInput = document.getElementById('modal-box-store-date');
+      const storedByInput = document.getElementById('modal-box-stored-by');
+
+      const nextNum = String(appState.boxes.length + 1).padStart(3, '0');
+      const curYear = new Date().getFullYear();
+      boxNumInput.value = `BOX-${curYear}-${nextNum}`;
+
+      storedByInput.value = appState.lastStoredBy || '';
+
+      const queue = appState.stagingQueue || [];
+      let sortedDates = [];
+
+      if (queue.length > 0) {
+        sortedDates = queue.map(q => q.date).filter(Boolean).sort();
+      } else {
+        sortedDates = FILE_NAMES.map(fn => appState.rackFiles[fn]?.date).filter(Boolean).sort();
+      }
+
+      const todayIso = formatDateIso(new Date());
+      fromInput.value = sortedDates[0] || todayIso;
+      toInput.value = sortedDates[sortedDates.length - 1] || todayIso;
+      storeDateInput.value = todayIso;
+
+      updateModalExpiryCalculation();
+      populateModalChecklist();
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+    }
+
+    function updateModalExpiryCalculation() {
+      const storeVal = document.getElementById('modal-box-store-date').value;
+      if (!storeVal) return;
+      const storeObj = new Date(storeVal);
+      storeObj.setDate(storeObj.getDate() + 90);
+
+      const iso = formatDateIso(storeObj);
+      document.getElementById('modal-box-expiry-date').value = iso;
+      document.getElementById('modal-box-expiry-date-display').value = formatDateDisplay(iso);
+    }
+
+    function populateModalChecklist() {
+      const container = document.getElementById('modal-checklist-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const queue = appState.stagingQueue || [];
+
+      if (queue.length > 0) {
+        queue.forEach((item) => {
+          const label = document.createElement('label');
+          label.className = "flex items-center gap-1.5 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-slate-700 dark:text-slate-300";
+          label.innerHTML = `
+            <input type="checkbox" name="box-checklist-item" data-queue-id="${item.id}" data-file-no="${item.fileNo}" data-date="${item.date}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
+            <span class="font-mono font-bold text-slate-900 dark:text-white">File ${item.fileNo}</span>
+            <span class="text-[10px] text-slate-500 font-mono truncate">${item.date}</span>
+          `;
+          container.appendChild(label);
+        });
+      } else {
+        FILE_NAMES.forEach(fn => {
+          const item = appState.rackFiles[fn] || { date: '' };
+          const label = document.createElement('label');
+          label.className = "flex items-center gap-1.5 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-slate-700 dark:text-slate-300";
+          label.innerHTML = `
+            <input type="checkbox" name="box-checklist-item" data-file-no="${fn}" data-date="${item.date || ''}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
+            <span class="font-mono font-bold text-slate-900 dark:text-white">${fn}</span>
+            <span class="text-[10px] text-slate-500 font-mono truncate">${item.date ? item.date.slice(5) : '--'}</span>
+          `;
+          container.appendChild(label);
+        });
+      }
+    }
+
+    function toggleCheckAllChecklist() {
+      const checkboxes = document.querySelectorAll('input[name="box-checklist-item"]');
+      const allChecked = Array.from(checkboxes).every(c => c.checked);
+      checkboxes.forEach(c => c.checked = !allChecked);
+    }
+
+    // Confirm Archive Box (Archives the checked removed dockets so A4 Print prints those exact dates!)
+    function confirmArchiveBox() {
+      const boxId = document.getElementById('modal-box-number').value.trim();
+      const storedBy = document.getElementById('modal-box-stored-by').value.trim() || 'SAP Officer';
+      let fromDate = document.getElementById('modal-box-from').value;
+      let toDate = document.getElementById('modal-box-to').value;
+      const storeDate = document.getElementById('modal-box-store-date').value;
+      const expiryDate = document.getElementById('modal-box-expiry-date').value;
+      const notes = document.getElementById('modal-box-notes').value.trim();
+
+      if (!boxId || !storeDate) {
+        showToast("Please enter a valid Box number and stored date!", true);
+        return;
+      }
+
+      // Collect checked items from the checklist
+      const checkedBoxes = Array.from(document.querySelectorAll('input[name="box-checklist-item"]:checked'));
+      if (checkedBoxes.length === 0) {
+        showToast("Please select at least 1 docket from the checklist to archive!", true);
+        return;
+      }
+
+      const checkedQueueIds = new Set(checkedBoxes.map(cb => cb.dataset.queueId).filter(Boolean));
+      const queue = appState.stagingQueue || [];
+      let archivedDockets = [];
+
+      if (queue.length > 0) {
+        archivedDockets = JSON.parse(JSON.stringify(queue.filter(q => checkedQueueIds.has(q.id))));
+        // Keep any unchecked dockets in the queue for the next box
+        appState.stagingQueue = queue.filter(q => !checkedQueueIds.has(q.id));
+      } else {
+        archivedDockets = checkedBoxes.map((cb, idx) => ({
+          id: 'DQ-' + Date.now() + '-' + idx,
+          fileNo: cb.dataset.fileNo,
+          date: cb.dataset.date || formatDateIso(new Date()),
+          removedAt: new Date().toISOString()
+        }));
+      }
+
+      // Ensure From Date & To Date reflect the archived dockets if not manually overridden
+      const docketDates = archivedDockets.map(d => d.date).filter(Boolean).sort();
+      if (docketDates.length > 0) {
+        if (!fromDate) fromDate = docketDates[0];
+        if (!toDate) toDate = docketDates[docketDates.length - 1];
+      }
+
+      appState.lastStoredBy = storedBy;
+
+      const snapshot = JSON.parse(JSON.stringify(appState.rackFiles));
+
+      const newBox = {
+        id: boxId,
+        fromDate,
+        toDate,
+        storeDate,
+        expiryDate,
+        storedBy,
+        notes,
+        filesSnapshot: snapshot,
+        dockets: archivedDockets
+      };
+
+      recordChangeLog('ARCHIVE_BOX', `Archived Box ${boxId} by ${storedBy} with ${archivedDockets.length} dockets (${fromDate} to ${toDate})`);
+
+      appState.boxes.unshift(newBox);
+      appState.selectedPrintBoxId = boxId;
+
+      shiftRackForNewCycle();
+
+      persistState();
+      closeArchiveModal();
+      renderBoxes();
+      renderFileRack();
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+
+      showToast(`Box ${boxId} archived successfully by ${storedBy}! (${archivedDockets.length} dockets)`);
+      switchTab('archive');
+    }
+
+    function shiftRackForNewCycle() {
+      const lastDateStr = appState.rackFiles["1-12"]?.date;
+      const baseDate = lastDateStr ? new Date(lastDateStr) : new Date();
+
+      FILE_NAMES.forEach((fn, idx) => {
+        const d = new Date(baseDate);
+        d.setDate(baseDate.getDate() + (idx + 1));
+        appState.rackFiles[fn] = {
+          date: formatDateIso(d),
+          isCleared: false,
+          notes: "Next rolling batch"
+        };
+      });
+    }
+
+    // Render Box Archive
+    function renderBoxes() {
+      const grid = document.getElementById('boxes-grid');
+      const emptyView = document.getElementById('no-boxes-view');
+      const searchVal = (document.getElementById('box-search-input')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('box-status-filter')?.value || 'ALL';
+
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const today = new Date();
+
+      const filtered = appState.boxes.filter(box => {
+        const matchesSearch = box.id.toLowerCase().includes(searchVal) || 
+                              (box.storedBy && box.storedBy.toLowerCase().includes(searchVal)) ||
+                              (box.fromDate && box.fromDate.includes(searchVal)) ||
+                              (box.toDate && box.toDate.includes(searchVal));
+        if (!matchesSearch) return false;
+
+        const storeDate = new Date(box.storeDate);
+        const daysElapsed = Math.floor((today - storeDate) / (1000 * 60 * 60 * 24));
+        const isExpired = daysElapsed >= 90;
+
+        if (statusFilter === 'ACTIVE' && isExpired) return false;
+        if (statusFilter === 'EXPIRED' && !isExpired) return false;
+
+        return true;
+      });
+
+      // Update KPIs
+      let totalCount = appState.boxes.length;
+      let activeCount = 0;
+      let warningCount = 0;
+      let expiredCount = 0;
+
+      appState.boxes.forEach(b => {
+        const daysElapsed = Math.floor((today - new Date(b.storeDate)) / (1000 * 60 * 60 * 24));
+        if (daysElapsed >= 90) {
+          expiredCount++;
+        } else if (daysElapsed >= 83) {
+          warningCount++;
+          activeCount++;
+        } else {
+          activeCount++;
+        }
+      });
+
+      document.getElementById('stat-total-boxes').textContent = totalCount;
+      document.getElementById('stat-active-boxes').textContent = activeCount;
+      document.getElementById('stat-warning-boxes').textContent = warningCount;
+      document.getElementById('stat-expired-boxes').textContent = expiredCount;
+
+      const tabCount = document.getElementById('tab-expired-count');
+      if (expiredCount > 0) {
+        tabCount.textContent = expiredCount;
+        tabCount.classList.remove('hidden');
+      } else {
+        tabCount.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        if (emptyView) emptyView.classList.remove('hidden');
+        return;
+      } else {
+        if (emptyView) emptyView.classList.add('hidden');
+      }
+
+      filtered.forEach(box => {
+        const storeDate = new Date(box.storeDate);
+        const daysElapsed = Math.floor((today - storeDate) / (1000 * 60 * 60 * 24));
+        const daysRemaining = 90 - daysElapsed;
+        const isExpired = daysElapsed >= 90;
+        const docketCount = (box.dockets && box.dockets.length > 0) ? box.dockets.length : 12;
+
+        const card = document.createElement('div');
+
+        if (isExpired) {
+          card.className = "bg-red-600 text-white p-5 rounded-2xl shadow-xl border-4 border-red-400 transition transform hover:-translate-y-1 flex flex-col justify-between";
+        } else {
+          card.className = "bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-md border border-slate-200 dark:border-slate-800 transition transform hover:-translate-y-1 flex flex-col justify-between";
+        }
+
+        const percentProgress = Math.min(100, Math.max(0, Math.round((daysElapsed / 90) * 100)));
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b ${isExpired ? 'border-red-400' : 'border-slate-100 dark:border-slate-800'}">
+              <div class="flex items-center gap-2">
+                <div class="p-2 ${isExpired ? 'bg-white text-red-600' : 'bg-blue-50 dark:bg-blue-950/60 text-blue-600'} rounded-xl font-bold">
+                  <i data-lucide="package" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-black text-lg font-mono ${isExpired ? 'text-white' : 'text-slate-900 dark:text-white'}">
+                    ${box.id}
+                  </h4>
+                  <span class="text-[10px] ${isExpired ? 'text-red-100' : 'text-slate-500'} uppercase font-bold tracking-wider">
+                    ${docketCount} Removed Dockets Bundle
+                  </span>
+                </div>
+              </div>
+
+              ${isExpired ? `
+                <span class="px-2.5 py-1 bg-white text-red-700 rounded-full text-xs font-black uppercase animate-pulse shadow-md flex items-center gap-1">
+                  <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i> REJECT
+                </span>
+              ` : `
+                <span class="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-bold border border-emerald-300 dark:border-emerald-700 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Active
+                </span>
+              `}
+            </div>
+
+            ${isExpired ? `
+              <div class="mt-3.5 p-3 bg-red-700/90 rounded-xl border-2 border-white/60 text-white text-xs font-bold flex items-center gap-2 animate-bounce-slow">
+                <i data-lucide="alert-triangle" class="w-5 h-5 flex-shrink-0 text-yellow-300"></i>
+                <div>
+                  <div class="uppercase tracking-wide text-yellow-300 font-black">⚠️ මාස 3 ඉකුත් වී ඇත!</div>
+                  <div class="text-[11px] font-semibold text-white">මෙම Box එක REJECT කර ඉවත් කරන්න (90+ Days)</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="mt-4 space-y-2 text-xs">
+              <div class="flex items-center justify-between p-2 rounded-lg ${isExpired ? 'bg-red-700/70' : 'bg-amber-50 dark:bg-slate-800/80 border border-amber-200/50 dark:border-slate-700'}">
+                <span class="${isExpired ? 'text-red-100' : 'text-amber-800 dark:text-amber-300'} font-bold flex items-center gap-1.5">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-500"></i> ගබඩා කළ පුද්ගලයා:
+                </span>
+                <span class="font-extrabold ${isExpired ? 'text-white' : 'text-slate-900 dark:text-white'}">${box.storedBy || 'N/A'}</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="${isExpired ? 'text-red-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">White Docket Dates:</span>
+                <span class="font-bold font-mono ${isExpired ? 'text-white' : 'text-slate-800 dark:text-slate-200'}">${box.fromDate || '--'} to ${box.toDate || '--'}</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="${isExpired ? 'text-red-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">ගබඩා කළ දිනය:</span>
+                <span class="font-mono ${isExpired ? 'text-white' : 'text-slate-800 dark:text-slate-200'}">${formatDateDisplay(box.storeDate)}</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="${isExpired ? 'text-red-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">කල් ඉකුත් වන දිනය (90d):</span>
+                <span class="font-bold font-mono ${isExpired ? 'text-yellow-200' : 'text-red-500 dark:text-red-400'}">${formatDateDisplay(box.expiryDate)}</span>
+              </div>
+            </div>
+
+            <!-- Retention Progress -->
+            <div class="mt-4 pt-3 border-t ${isExpired ? 'border-red-500' : 'border-slate-100 dark:border-slate-800'}">
+              <div class="flex justify-between items-center text-[11px] mb-1">
+                <span class="${isExpired ? 'text-red-100' : 'text-slate-500'} font-semibold">3-Month Retention Status:</span>
+                <span class="font-bold ${isExpired ? 'text-yellow-200' : 'text-slate-700 dark:text-slate-300'}">
+                  ${isExpired ? `Expired (${daysElapsed} Days ago)` : `තව දින ${daysRemaining}ක් ඇත (${percentProgress}%)`}
+                </span>
+              </div>
+              <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                <div class="${isExpired ? 'bg-yellow-300' : 'bg-blue-600'} h-full rounded-full transition-all duration-300" style="width: ${percentProgress}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t ${isExpired ? 'border-red-500' : 'border-slate-100 dark:border-slate-800'} flex items-center justify-between gap-2">
+            <button onclick="previewAndPrintBox('${box.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${isExpired ? 'bg-white text-red-700 hover:bg-red-50' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'}">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Print A4 Label</span>
+            </button>
+
+            ${isExpired ? `
+              <button onclick="openDiscardModal('${box.id}')" class="px-3 py-1.5 rounded-lg text-xs font-black bg-yellow-400 text-slate-950 hover:bg-yellow-300 shadow-md flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Reject කරන්න</span>
+              </button>
+            ` : `
+              <button onclick="openDiscardModal('${box.id}')" class="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition" title="Delete Box">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            `}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function filterBoxes() {
+      renderBoxes();
+    }
+
+    // Discard Modal Logic
+    function openDiscardModal(boxId) {
+      pendingDiscardBoxId = boxId;
+      document.getElementById('discard-modal-box-id').textContent = boxId;
+      document.getElementById('discard-modal').classList.remove('hidden');
+    }
+
+    function closeDiscardModal() {
+      pendingDiscardBoxId = null;
+      document.getElementById('discard-modal').classList.add('hidden');
+    }
+
+    function executeDiscardBox() {
+      if (!pendingDiscardBoxId) return;
+      recordChangeLog('DISCARD_BOX', `Rejected and removed archived Box ${pendingDiscardBoxId}`);
+      appState.boxes = appState.boxes.filter(b => b.id !== pendingDiscardBoxId);
+      persistState();
+      closeDiscardModal();
+      renderBoxes();
+      populatePrintBoxSelector();
+      showToast(`Box ${pendingDiscardBoxId} has been rejected & removed.`);
+    }
+
+    // Print Preview (Displays the exact Removed & Boxed Docket Dates!)
+    function populatePrintBoxSelector() {
+      const select = document.getElementById('print-box-selector');
+      if (!select) return;
+      select.innerHTML = '';
+
+      if (appState.boxes.length === 0) {
+        select.innerHTML = '<option value="">No Boxes Stored</option>';
+        return;
+      }
+
+      appState.boxes.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `${b.id} - ${b.storedBy || 'SAP Officer'} (${b.fromDate} to ${b.toDate})`;
+        if (b.id === appState.selectedPrintBoxId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function previewAndPrintBox(boxId) {
+      appState.selectedPrintBoxId = boxId;
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+      switchTab('print');
+    }
+
+    function loadBoxToPrintPreview() {
+      const select = document.getElementById('print-box-selector');
+      const boxId = select?.value || appState.selectedPrintBoxId;
+      const box = appState.boxes.find(b => b.id === boxId) || appState.boxes[0];
+
+      if (!box) return;
+
+      const boxedDockets = Array.isArray(box.dockets) && box.dockets.length > 0 ? box.dockets : null;
+      const totalCount = boxedDockets ? boxedDockets.length : 12;
+
+      document.getElementById('print-box-id').textContent = box.id;
+      document.getElementById('print-barcode-text').textContent = box.id;
+      document.getElementById('print-capacity-text').textContent = `Total Boxed: ${totalCount} Removed White Dockets`;
+      document.getElementById('print-store-date').textContent = formatDateDisplay(box.storeDate);
+      document.getElementById('print-stored-by').textContent = box.storedBy || 'SAP Team Officer';
+      document.getElementById('print-sig-officer').textContent = box.storedBy || 'SAP Officer';
+      document.getElementById('print-expiry-date').textContent = formatDateDisplay(box.expiryDate);
+      document.getElementById('print-coverage-range').textContent = `${box.fromDate || 'N/A'} TO ${box.toDate || 'N/A'} (${totalCount} DOCKETS BUNDLE)`;
+
+      const table = document.getElementById('print-breakdown-table');
+      table.innerHTML = '';
+
+      if (boxedDockets) {
+        const mid = Math.ceil(boxedDockets.length / 2);
+        const leftItems = boxedDockets.slice(0, mid);
+        const rightItems = boxedDockets.slice(mid);
+
+        let col1Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
+        col1Html += `<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (1 TO ${leftItems.length})</div>`;
+        leftItems.forEach((item, idx) => {
+          col1Html += `
+            <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
+              <span class="font-black font-mono">#${idx + 1} (FILE ${item.fileNo}):</span>
+              <span class="font-mono text-slate-800 font-semibold">${item.date || 'None'}</span>
+            </div>
+          `;
+        });
+        col1Html += '</div>';
+
+        let col2Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
+        col2Html += `<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (${rightItems.length > 0 ? (mid + 1) + ' TO ' + boxedDockets.length : 'NONE'})</div>`;
+        if (rightItems.length === 0) {
+          col2Html += '<div class="text-slate-400 italic py-1">—</div>';
+        } else {
+          rightItems.forEach((item, idx) => {
+            col2Html += `
+              <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
+                <span class="font-black font-mono">#${mid + idx + 1} (FILE ${item.fileNo}):</span>
+                <span class="font-mono text-slate-800 font-semibold">${item.date || 'None'}</span>
+              </div>
+            `;
+          });
+        }
+        col2Html += '</div>';
+
+        table.innerHTML = col1Html + col2Html;
+      } else {
+        // Fallback for legacy boxes without dockets array
+        const snap = box.filesSnapshot || appState.rackFiles;
+
+        let col1Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
+        col1Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">FILES 1-01 TO 1-06</div>';
+        for (let i = 0; i < 6; i++) {
+          const fn = FILE_NAMES[i];
+          const dt = snap[fn]?.date || 'None';
+          col1Html += `
+            <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
+              <span class="font-black font-mono">FILE ${fn}:</span>
+              <span class="font-mono text-slate-800 font-semibold">${dt}</span>
+            </div>
+          `;
+        }
+        col1Html += '</div>';
+
+        let col2Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
+        col2Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">FILES 1-07 TO 1-12</div>';
+        for (let i = 6; i < 12; i++) {
+          const fn = FILE_NAMES[i];
+          const dt = snap[fn]?.date || 'None';
+          col2Html += `
+            <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
+              <span class="font-black font-mono">FILE ${fn}:</span>
+              <span class="font-mono text-slate-800 font-semibold">${dt}</span>
+            </div>
+          `;
+        }
+        col2Html += '</div>';
+
+        table.innerHTML = col1Html + col2Html;
+      }
+    }
+
+    // Persist State (Local Storage + Debounced Single-File OneDrive Sync if connected)
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      hasUnsavedOneDriveChanges = true;
+      flashAutoSaveIndicator();
+
+      if (oneDriveFileHandle && navigator.onLine) {
+        scheduleOneDriveSave();
+      } else {
+        updateOneDriveUI();
+      }
+    }
+
+    // Navigation & General UI
+    function switchTab(tabKey) {
+      const tabs = ['rack', 'archive', 'print'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabKey) {
+          sec?.classList.remove('hidden');
+          btn?.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          btn?.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          sec?.classList.add('hidden');
+          btn?.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          btn?.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      if (tabKey === 'archive') renderBoxes();
+      if (tabKey === 'print') {
+        populatePrintBoxSelector();
+        loadBoxToPrintPreview();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applySavedTheme() {
+      const html = document.documentElement;
+      if (appState.theme === 'light') {
+        html.classList.remove('dark');
+        document.getElementById('theme-sun')?.classList.add('hidden');
+        document.getElementById('theme-moon')?.classList.remove('hidden');
+      } else {
+        html.classList.add('dark');
+        document.getElementById('theme-sun')?.classList.remove('hidden');
+        document.getElementById('theme-moon')?.classList.add('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.contains('dark');
+      if (isDark) {
+        html.classList.remove('dark');
+        document.getElementById('theme-sun')?.classList.add('hidden');
+        document.getElementById('theme-moon')?.classList.remove('hidden');
+        appState.theme = 'light';
+      } else {
+        html.classList.add('dark');
+        document.getElementById('theme-sun')?.classList.remove('hidden');
+        document.getElementById('theme-moon')?.classList.add('hidden');
+        appState.theme = 'dark';
+      }
+      persistState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white flex items-center gap-2 transform transition-all duration-300 pointer-events-auto ${isError ? 'bg-red-600' : 'bg-slate-900 border border-slate-700'}`;
+      toast.innerHTML = `
+        <span class="${isError ? 'text-white' : 'text-yellow-400'}">●</span>
+        <span>${msg}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 350);
+      }, 3200);
+    }
+
+    window.onload = function() {
+      initializeDefaultState();
+      applySavedTheme();
+
+      const limitInput = document.getElementById('box-limit-input');
+      if (limitInput) limitInput.value = appState.boxLimit || 12;
+
+      renderFileRack();
+      renderBoxes();
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+      updateOneDriveUI();
+      updateChangeLogBadges();
+
+      document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+
+      if (window.lucide) lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
