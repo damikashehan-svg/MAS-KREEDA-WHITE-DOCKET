@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAS KREEDA SYNERGY - SAP TEAM | White Docket Management System</title>
+  <title>MAS KREEDA SYNERGY - SAP TEAM | White Docket Management System v6.5</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -105,80 +105,132 @@
 
   <!-- MAIN HEADER -->
   <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex items-start sm:items-center justify-between gap-2">
         
         <!-- Brand & Highlighted SAP TEAM Badge -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700 flex items-center justify-center text-yellow-400 font-extrabold text-xl shadow-md">
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700 flex items-center justify-center text-yellow-400 font-extrabold text-lg shadow-md">
             M
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs uppercase tracking-widest font-black text-slate-500 dark:text-slate-400">MAS KREEDA SYNERGY</span>
+              <span class="text-[11px] uppercase tracking-widest font-black text-slate-500 dark:text-slate-400">MAS KREEDA SYNERGY</span>
               <!-- HIGHLIGHTED SAP TEAM BADGE -->
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/40 animate-pulse tracking-wide border border-blue-400">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-black bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/40 animate-pulse tracking-wide border border-blue-400">
                 ⚡ SAP TEAM ⚡
               </span>
             </div>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              White Docket File Rack & Box Archive Management System
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              White Docket File Rack &amp; Box Archive System
             </h1>
           </div>
         </div>
 
-        <!-- Controls: Auto-Save Status, Change Log, OneDrive Live Sync Button, Dark Mode Toggle -->
-        <div class="flex items-center flex-wrap gap-2.5">
-          <!-- Auto-save notification pill -->
-          <div id="auto-save-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors">
-            <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-500"></i>
-            <span id="auto-save-text">Local Saved</span>
+        <!-- Top-Right Controls: Online Status, Sync Time, Undo/Redo, Edit Mode, Change Log, GitHub DB, Dark Mode Toggle -->
+        <div class="flex items-center justify-end flex-wrap gap-1.5 ml-auto">
+          
+          <!-- Live Internet Online / Offline Status Pill -->
+          <div id="internet-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 transition-colors" title="Live Internet / Network Online Status">
+            <span id="internet-dot-wrapper" class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span id="internet-status-text">Online</span>
           </div>
 
-          <!-- Change Log Button with Activity Badge -->
-          <button id="header-changelog-btn" onclick="openChangeLogModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 shadow-sm transition active:scale-95" title="View Change Log & Revert Actions (වෙනස්කම් සටහන)">
-            <i data-lucide="history" class="w-3.5 h-3.5"></i>
-            <span>📜 Change Log (<span id="header-log-count">0</span>)</span>
+          <!-- Last Sync Time Pill -->
+          <button 
+            type="button"
+            id="sync-time-pill" 
+            onclick="triggerManualSyncNow()"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
+            title="Last GitHub Sync Time (Click to sync now)"
+          >
+            <i data-lucide="refresh-cw" id="sync-time-icon" class="w-3.5 h-3.5 text-blue-500"></i>
+            <span id="sync-time-text" class="font-mono">Sync: --:--:--</span>
           </button>
 
-          <!-- Interactive OneDrive Online/Offline Status Button (Opens OneDrive Live Sync Popup) -->
+          <!-- UNDO & REDO QUICK BUTTONS -->
+          <div class="flex items-center rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 p-0.5 shadow-sm">
+            <button 
+              id="header-undo-btn" 
+              onclick="performUndo()" 
+              disabled
+              class="flex items-center gap-1 px-2 py-0.5 rounded-l-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              title="Undo last action (Ctrl+Z)"
+            >
+              <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+              <span>Undo</span>
+            </button>
+            <div class="w-px h-3.5 bg-slate-300 dark:bg-slate-700"></div>
+            <button 
+              id="header-redo-btn" 
+              onclick="performRedo()" 
+              disabled
+              class="flex items-center gap-1 px-2 py-0.5 rounded-r-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              title="Redo undone action (Ctrl+Y)"
+            >
+              <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+              <span>Redo</span>
+            </button>
+          </div>
+
+          <!-- EDIT MODE TOGGLE BUTTON -->
+          <button 
+            id="header-edit-mode-btn" 
+            onclick="toggleEditMode()" 
+            class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 shadow-sm transition active:scale-95"
+            title="Enable Edit Mode to fix wrong dates without pressing Remove Docket"
+          >
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span id="header-edit-mode-text">Edit Mode: OFF</span>
+          </button>
+
+          <!-- Change Log Button with Activity Badge -->
+          <button id="header-changelog-btn" onclick="openChangeLogModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 shadow-sm transition active:scale-95" title="View Change Log & Revert Actions (වෙනස්කම් සටහන)">
+            <i data-lucide="history" class="w-3.5 h-3.5"></i>
+            <span>📜 Log (<span id="header-log-count">0</span>)</span>
+          </button>
+
+          <!-- Interactive GitHub Cloud DB Sync Button (Opens GitHub Live Sync Popup) -->
           <button 
             type="button"
             id="header-sync-status-badge" 
-            onclick="openOneDriveModal()" 
-            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95"
-            title="Click to configure OneDrive Live Sync DB File"
+            onclick="openGitHubModal()" 
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95"
+            title="Click to configure GitHub Cloud DB Sync"
           >
-            <span id="header-sync-dot-wrapper" class="relative flex h-2.5 w-2.5">
-              <span id="header-sync-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+            <span id="header-sync-dot-wrapper" class="relative flex h-2 w-2">
+              <span id="header-sync-dot" class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
             </span>
-            <span id="header-sync-status-text">OneDrive: Offline</span>
+            <span id="header-sync-status-text">GitHub DB: Offline</span>
           </button>
 
-          <!-- Dark/Light Mode Switcher -->
-          <button id="theme-toggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Toggle Theme">
-            <i data-lucide="moon" id="theme-moon" class="w-5 h-5 hidden"></i>
-            <i data-lucide="sun" id="theme-sun" class="w-5 h-5"></i>
+          <!-- Dark/Light Mode Switcher (Top-Right Edge) -->
+          <button id="theme-toggle" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Toggle Dark / Light Mode">
+            <i data-lucide="moon" id="theme-moon" class="w-4 h-4 hidden"></i>
+            <i data-lucide="sun" id="theme-sun" class="w-4 h-4"></i>
           </button>
         </div>
 
       </div>
 
       <!-- Navigation Tabs (3 Main Tabs) -->
-      <nav class="flex space-x-2 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto no-scrollbar">
-        <button onclick="switchTab('rack')" id="tab-btn-rack" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm">
+      <nav class="flex space-x-2 mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('rack')" id="tab-btn-rack" class="tab-btn active px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm">
           <i data-lucide="folder-open" class="w-4 h-4"></i>
           <span>1. Live File Rack (ෆයිල් 12 රාක්කය)</span>
           <span id="tab-rack-cleared-count" class="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-yellow-400 text-slate-950 font-bold">0/12</span>
         </button>
 
-        <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="package" class="w-4 h-4"></i>
           <span>2. Box Archive (මාස 3 Retention Tracker)</span>
           <span id="tab-expired-count" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-xs bg-red-600 text-white font-bold animate-pulse">0</span>
         </button>
 
-        <button onclick="switchTab('print')" id="tab-btn-print" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button onclick="switchTab('print')" id="tab-btn-print" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span>3. A4 Box Sticker Print (පෙට්ටියේ ලේබලය)</span>
         </button>
@@ -188,6 +240,22 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- EDIT MODE ACTIVE NOTIFICATION BANNER -->
+    <div id="edit-mode-banner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 rounded-2xl border-2 border-emerald-300 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-white text-emerald-700 rounded-xl font-black shadow">
+          <i data-lucide="edit-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-sm font-black tracking-wide uppercase">✏️ EDIT MODE ACTIVE (දින නිවැරදි කිරීමේ මාදිලිය සක්‍රීයයි)</div>
+          <p class="text-xs text-emerald-100">දැන් 'Remove Docket' නොඔබා ඕනෑම ෆයිල් එකක වැරදුනු දිනයක් නිවැරදි කළ හැක. අවසන් වූ පසු Edit Mode OFF කරන්න.</p>
+        </div>
+      </div>
+      <button onclick="toggleEditMode()" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-800 font-black rounded-xl text-xs shadow transition active:scale-95">
+        ✓ Done Editing (OFF)
+      </button>
+    </div>
 
     <!-- CRITICAL RED ENGLISH ALERT BANNER (WHEN DOCKETS REACH TARGET LIMIT) -->
     <div id="red-completion-alert" class="hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white p-5 rounded-2xl border-4 border-red-300 dark:border-red-500 shadow-2xl animate-pulse">
@@ -239,7 +307,7 @@
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Daily White Docket Removal Cycle (ෆයිල් ක්‍රියාවලිය)</h3>
-              <p class="text-xs text-slate-500">දිනය වෙනස් කිරීමට 'Set / Edit Date' ඔබන්න. නව දිනයක් දැමූ විට 'Remove Docket' ස්වයංක්‍රීයව reset වේ.</p>
+              <p class="text-xs text-slate-500">පළමුව 'Remove Docket' ඔබා දැනට ඇති ඩොකට් එක අයින් කළ පසු නව දිනයක් දැමිය හැක. වැරැද්දක් නිවැරදි කිරීමට ඉහළ 'Edit Mode' භාවිතා කරන්න.</p>
             </div>
           </div>
 
@@ -273,7 +341,7 @@
             </button>
 
             <!-- CHANGE LOG ACTION BUTTON -->
-            <button id="toolbar-changelog-btn" onclick="openChangeLogModal()" class="px-3.5 py-1.5 text-xs font-black rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 flex items-center gap-1.5 shadow-sm transition active:scale-95" title="View Change Log and Undo/Revert individual actions">
+            <button id="toolbar-changelog-btn" onclick="openChangeLogModal()" class="px-3.5 py-1.5 text-xs font-black rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 flex items-center gap-1.5 shadow-sm transition active:scale-95" title="View Change Log and Undo/Redo actions">
               <i data-lucide="history" class="w-4 h-4"></i>
               <span>📜 Change Log (<span id="toolbar-log-count">0</span>)</span>
             </button>
@@ -417,7 +485,7 @@
         <i data-lucide="package-open" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-3"></i>
         <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">තවමත් කිසිදු Box එකක් ගබඩා කර නොමැත</h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-          ෆයිල් රාක්කයේ (File Rack) දින 12 අයින් කල පසු ස්වයංක්‍රීයව මෙහි Box එකක් සාදාගත හැක.
+          ෆයිල් රාක්කයේ (File Rack) ඩොකට් අයින් කල පසු ස්වයංක්‍රීයව මෙහි Box එකක් සාදාගත හැක.
         </p>
       </div>
 
@@ -537,14 +605,14 @@
             </div>
           </div>
 
-          <!-- Removed & Boxed Dockets Date Breakdown Table -->
+          <!-- Removed & Boxed Dockets Date Breakdown Table (Chronologically Sorted) -->
           <div class="mb-6">
             <div class="text-xs font-black uppercase text-slate-800 tracking-wider mb-2">
-              BOXED DOCKETS BREAKDOWN (Remove කර Box කළ දින සටහන):
+              BOXED DOCKETS BREAKDOWN (පිළිවෙලට සකස් කළ දින සටහන):
             </div>
             
             <div class="grid grid-cols-2 gap-3 text-xs" id="print-breakdown-table">
-              <!-- Dynamically populated 2 columns of removed & boxed dockets -->
+              <!-- Dynamically populated 2 columns of sorted removed & boxed dockets -->
             </div>
           </div>
 
@@ -560,7 +628,7 @@
                 <span id="print-sig-officer" class="font-bold text-slate-800 text-xs truncate max-w-full">SAP Officer</span>
               </div>
               <span class="font-bold text-slate-900 block mt-1">SAP Team Officer</span>
-              <span class="text-[10px] text-slate-500">Prepared & Bundled</span>
+              <span class="text-[10px] text-slate-500">Prepared &amp; Bundled</span>
             </div>
 
             <div>
@@ -584,76 +652,137 @@
   </main>
 
   <!-- ============================================================== -->
-  <!-- MODAL: ONEDRIVE LIVE SYNC POPUP (OPENED FROM HEADER BUTTON) -->
+  <!-- MODAL: GITHUB CLOUD LIVE SYNC POPUP (OPENED FROM HEADER BUTTON) -->
   <!-- ============================================================== -->
-  <div id="onedrive-modal" onclick="if(event.target === this) closeOneDriveModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
-    <div class="bg-slate-900/95 border border-slate-700/80 w-full max-w-md rounded-3xl shadow-2xl p-7 sm:p-8 text-center space-y-5 animate-in fade-in">
+  <div id="github-modal" onclick="if(event.target === this) closeGitHubModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden overflow-y-auto">
+    <div class="bg-slate-900/95 border border-slate-700/80 w-full max-w-lg rounded-3xl shadow-2xl p-6 sm:p-7 space-y-4 my-8 animate-in fade-in text-left">
       
-      <!-- Solid Blue Cloud Icon (Matching Reference UI) -->
-      <div class="flex justify-center">
-        <div class="w-16 h-16 flex items-center justify-center">
-          <svg class="w-16 h-16 text-blue-500 drop-shadow-[0_4px_14px_rgba(59,130,246,0.45)]" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-          </svg>
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-white shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-white tracking-tight">GitHub Cloud DB Sync</h2>
+            <p class="text-xs text-slate-400">සියලු දත්ත GitHub Repository එක තුළම ස්වයංක්‍රීයව Save වේ</p>
+          </div>
         </div>
-      </div>
-
-      <!-- Heading & Subtitle -->
-      <div class="space-y-2">
-        <h2 class="text-2xl font-extrabold text-white tracking-tight">
-          OneDrive Live Sync
-        </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Select the <strong class="text-white">same single shared JSON file</strong> from your OneDrive folder on every PC:
-        </p>
+        <button type="button" onclick="closeGitHubModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
       <!-- Live Connection Status Strip inside Popup -->
-      <div id="onedrive-modal-status-box" class="px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-xs font-semibold text-red-300 flex items-center justify-between gap-2">
+      <div id="github-modal-status-box" class="px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-xs font-semibold text-red-300 flex items-center justify-between gap-2">
         <span class="flex items-center gap-2 truncate">
           <span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0"></span>
-          <span id="onedrive-modal-status-text" class="truncate">Offline — No OneDrive DB file selected</span>
+          <span id="github-modal-status-text" class="truncate">Offline — Configure GitHub repository &amp; token</span>
         </span>
-        <button id="onedrive-modal-disconnect-btn" onclick="disconnectOneDriveFile()" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300 underline flex-shrink-0">
+        <button id="github-modal-disconnect-btn" type="button" onclick="disconnectGitHubSync()" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300 underline flex-shrink-0">
           Disconnect
         </button>
       </div>
 
-      <!-- 3 Action Buttons -->
-      <div class="space-y-3 pt-1">
-        <!-- 1. Blue Button: Select Existing OneDrive DB File -->
-        <button 
-          type="button"
-          onclick="selectExistingOneDriveFile()" 
-          class="w-full py-3.5 px-5 rounded-xl bg-blue-500 hover:bg-blue-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2.5 transition cursor-pointer"
-        >
-          <i data-lucide="folder-open" class="w-4 h-4"></i>
-          <span>Select Existing OneDrive DB File</span>
-        </button>
+      <!-- GitHub Config Inputs -->
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="gh-owner-input" class="block font-bold text-slate-300 mb-1">GitHub Username / Org</label>
+            <input type="text" id="gh-owner-input" placeholder="e.g. your-username" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="gh-repo-input" class="block font-bold text-slate-300 mb-1">Repository Name</label>
+            <input type="text" id="gh-repo-input" placeholder="e.g. mas-white-docket-system" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
 
-        <!-- 2. Emerald/Green Button: Create New OneDrive DB File -->
-        <button 
-          type="button"
-          onclick="createNewOneDriveFile()" 
-          class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition cursor-pointer"
-        >
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>Create New OneDrive DB File</span>
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="gh-branch-input" class="block font-bold text-slate-300 mb-1">Data Branch <span class="text-slate-500 font-normal">(recommended: data)</span></label>
+            <input type="text" id="gh-branch-input" value="data" placeholder="data" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="gh-filepath-input" class="block font-bold text-slate-300 mb-1">Database JSON Path</label>
+            <input type="text" id="gh-filepath-input" value="white_docket_db.json" placeholder="white_docket_db.json" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
 
-        <!-- 3. Coral/Red Button: Cancel -->
-        <button 
-          type="button"
-          onclick="closeOneDriveModal()" 
-          class="w-full py-3.5 px-5 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
-        >
-          <i data-lucide="x" class="w-4 h-4"></i>
-          <span>Cancel</span>
-        </button>
+        <div>
+          <label for="gh-token-input" class="block font-bold text-slate-300 mb-1 flex items-center justify-between">
+            <span>GitHub Personal Access Token (PAT)</span>
+            <button type="button" onclick="toggleGitHubTokenVisibility()" id="gh-toggle-token-btn" class="text-[11px] text-blue-400 hover:underline font-semibold">Show</button>
+          </label>
+          <input type="password" id="gh-token-input" placeholder="github_pat_... or ghp_... (Contents: Read & Write)" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-400 mt-1">
+            🔒 Token එක මෙම browser එකේ <code class="text-slate-300">localStorage</code> හි පමණක් ගබඩා වන අතර කිසිවිටෙක GitHub වෙත upload නොවේ.
+          </p>
+        </div>
+
+        <!-- Quick PAT Guide -->
+        <details class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-2.5 text-[11px] text-slate-300">
+          <summary class="cursor-pointer font-bold text-amber-300 select-none">ℹ️ GitHub Token එකක් සාදාගන්නේ කෙසේද? (How to get PAT)</summary>
+          <ol class="list-decimal list-inside space-y-1 mt-2 text-slate-300 leading-relaxed">
+            <li>GitHub → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong>.</li>
+            <li><strong>Generate new token</strong> ඔබා මෙම Repository එක පමණක් තෝරන්න (<em>Only select repositories</em>).</li>
+            <li><strong>Repository permissions → Contents</strong> සඳහා <strong>Read and write</strong> ලබා දී Generate කරන්න.</li>
+            <li>ලැබෙන Token එක ඉහත කොටුවේ Paste කර <strong>Connect &amp; Sync</strong> ඔබන්න (PC එකකට එක් වරක් පමණයි).</li>
+          </ol>
+        </details>
       </div>
 
-      <div class="text-[11px] text-slate-400 pt-1 leading-relaxed">
-        Single-file conflict-free sync: writes <strong class="text-slate-200">only when changes are made</strong> &amp; checks for other PC updates every <strong class="text-slate-200">5 seconds</strong>.
+      <!-- Action Buttons -->
+      <div class="space-y-2.5 pt-1">
+        <button 
+          type="button"
+          id="gh-connect-btn"
+          onclick="connectGitHubSync()" 
+          class="w-full py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>Connect &amp; Sync with GitHub</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button 
+            type="button"
+            onclick="pullFromGitHubManual()" 
+            class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+            <span>Pull Latest</span>
+          </button>
+
+          <button 
+            type="button"
+            onclick="pushToGitHubManual()" 
+            class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+            <span>Save to GitHub Now</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-800">
+          <button 
+            type="button"
+            onclick="exportLocalJsonBackup()" 
+            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="file-down" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Export JSON Backup</span>
+          </button>
+
+          <label class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Import JSON</span>
+            <input type="file" id="json-import-input" accept=".json,application/json" onchange="importLocalJsonBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-400 text-center leading-relaxed">
+        Conflict-free GitHub sync: auto-saves changes to the <strong class="text-slate-200">data</strong> branch &amp; checks for other PC updates every <strong class="text-slate-200">15 seconds</strong>.
       </div>
 
     </div>
@@ -666,11 +795,11 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-in fade-in">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="p-2.5 bg-yellow-400 text-slate-950 rounded-xl font-bold shadow-md">
+          <div id="date-modal-icon-box" class="p-2.5 bg-yellow-400 text-slate-950 rounded-xl font-bold shadow-md">
             <i data-lucide="calendar" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Set / Edit Docket Date</h3>
+            <h3 id="date-modal-heading" class="text-sm font-bold text-slate-900 dark:text-white">Set / Edit Docket Date</h3>
             <span id="date-modal-file-title" class="text-xs text-yellow-600 dark:text-yellow-400 font-mono font-bold">File 1-01</span>
           </div>
         </div>
@@ -690,9 +819,9 @@
             class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-yellow-400 rounded-xl font-mono text-sm font-bold text-slate-900 dark:text-white focus:outline-none shadow-sm cursor-pointer"
           />
         </div>
-        <div class="p-2.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl text-[11px] text-slate-500 flex items-center gap-2">
+        <div id="date-modal-hint-box" class="p-2.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl text-[11px] text-slate-500 flex items-center gap-2">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-          <span>දිනය Save කල පසු වැරදීමකින් edit වීම වැළැක්වීමට auto-lock වේ.</span>
+          <span id="date-modal-hint-text">දිනය Save කල පසු වැරදීමකින් edit වීම වැළැක්වීමට auto-lock වේ.</span>
         </div>
       </div>
 
@@ -709,7 +838,7 @@
   </div>
 
   <!-- ============================================================== -->
-  <!-- MODAL: ARCHIVE 12 FILES TO BOX WITH STORED BY PERSON FIELD -->
+  <!-- MODAL: ARCHIVE DOCKETS TO BOX WITH DYNAMIC FROM/TO DATE SYNC -->
   <!-- ============================================================== -->
   <div id="archive-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 my-8 animate-in fade-in duration-200">
@@ -759,7 +888,7 @@
           </div>
         </div>
 
-        <!-- 2 Column: From Date & To Date -->
+        <!-- 2 Column: From Date & To Date (To Date = Completion Day when docket removal is completed!) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">ආරම්භක දිනය (From Date):</label>
@@ -772,12 +901,15 @@
             </div>
           </div>
           <div>
-            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">අවසාන දිනය (To Date):</label>
+            <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 flex items-center justify-between gap-1">
+              <span>අවසාන දිනය (To Date):</span>
+              <span id="modal-to-date-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">✓ සම්පූර්ණ වූ දිනය</span>
+            </label>
             <div class="relative">
               <input 
                 type="date" 
                 id="modal-box-to" 
-                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm cursor-pointer"
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm cursor-pointer transition-colors"
               />
             </div>
           </div>
@@ -821,7 +953,7 @@
           <div id="modal-checklist-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
             <!-- Dynamically populated -->
           </div>
-          <span class="text-[11px] text-slate-500 block">මෙහි tick කර ඇති Remove කළ දින පමණක් Box Archive සහ A4 Print Label එකේ සටහන් වේ.</span>
+          <span class="text-[11px] text-slate-500 block">මෙහි tick කර ඇති Remove කළ දින පමණක් (පොඩි දිනයේ සිට පිළිවෙලට) Box Archive සහ A4 Print Label එකේ සටහන් වේ. ඩොකට් සියල්ල tick වී සම්පූර්ණ වූ විට අවසාන දිනයට (To Date) එදා දවස ස්වයංක්‍රීයව වැටේ.</span>
         </div>
 
         <!-- Remarks Field -->
@@ -841,7 +973,7 @@
           <div>
             <strong class="font-bold">වැදගත් මතක් කිරීමක්:</strong>
             <p class="mt-0.5 leading-relaxed text-[12px] opacity-90">
-              Box එකට මාරු කල පසු Remove කළ ඩොකට් දින ටික Box Archive හා A4 Print Label එකට ස්වයංක්‍රීයව එක්වේ.
+              Box එකට මාරු කල පසු File Rack එකේ දින ස්වයංක්‍රීයව වෙනස් නොවන අතර, Remove කළ ඩොකට් දින ටික පිළිවෙලට Box Archive හා A4 Print Label එකට එක්වේ.
             </p>
           </div>
         </div>
@@ -862,7 +994,7 @@
           class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition transform active:scale-95"
         >
           <i data-lucide="check" class="w-4 h-4"></i>
-          <span>Confirm & Archive to Box</span>
+          <span>Confirm &amp; Archive to Box</span>
         </button>
       </div>
 
@@ -870,12 +1002,12 @@
   </div>
 
   <!-- ============================================================== -->
-  <!-- MODAL: CHANGE LOG & AUDIT TRAIL (WITH INDIVIDUAL REVERT/UNDO) -->
+  <!-- MODAL: CHANGE LOG & AUDIT TRAIL (WITH UNDO, REDO & REVERT) -->
   <!-- ============================================================== -->
   <div id="changelog-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden">
     <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[85vh] flex flex-col animate-in fade-in">
       
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 flex-shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 flex-shrink-0">
         <div class="flex items-center gap-3">
           <div class="p-2.5 bg-amber-400 text-slate-950 rounded-xl font-bold shadow-md">
             <i data-lucide="history" class="w-5 h-5"></i>
@@ -885,12 +1017,35 @@
               <span>Change Log (වෙනස්කම් සටහන)</span>
               <span id="modal-log-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">0 logs</span>
             </h3>
-            <p class="text-xs text-slate-500">මෙහි ඇති ඕනෑම ක්‍රියාවක් ඉදිරියෙන් ඇති '↩️ Revert' ඔබා පෙර තත්ත්වයට පත් කල හැක.</p>
+            <p class="text-xs text-slate-500">Undo / Redo මගින් පියවරෙන් පියවර ආපස්සට හෝ ඉදිරියට යා හැක, නැතහොත් 'Revert' මගින් අදාළ ස්ථානයට යා හැක.</p>
           </div>
         </div>
-        <button onclick="closeChangeLogModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold leading-none p-1">
-          &times;
-        </button>
+
+        <div class="flex items-center gap-2">
+          <button 
+            id="modal-undo-btn" 
+            onclick="performUndo()" 
+            disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1 border border-slate-300 dark:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+            <span>Undo</span>
+          </button>
+
+          <button 
+            id="modal-redo-btn" 
+            onclick="performRedo()" 
+            disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1 border border-slate-300 dark:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+            <span>Redo</span>
+          </button>
+
+          <button onclick="closeChangeLogModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold leading-none p-1 ml-1">
+            &times;
+          </button>
+        </div>
       </div>
 
       <div id="changelog-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs">
@@ -980,6 +1135,7 @@
     ];
 
     const STORAGE_KEY = "mas_kreeda_sap_state_v6";
+    const GH_CONFIG_KEY = "mas_kreeda_sap_gh_config_v1";
 
     // Application State
     let appState = {
@@ -987,21 +1143,36 @@
       boxes: [],
       stagingQueue: [],
       changeLogs: [],
+      undoStack: [],
+      redoStack: [],
       selectedPrintBoxId: null,
       theme: 'dark',
-      oneDriveConnected: false,
+      githubConnected: false,
       boxLimit: 12,
-      lastStoredBy: ''
+      lastStoredBy: '',
+      docketsCompletedDate: '',
+      lastSyncTime: ''
     };
 
-    // Single-File Conflict-Free OneDrive File System Access State
-    let oneDriveFileHandle = null;
-    let oneDriveFileName = '';
-    let isWritingToOneDrive = false;
-    let hasUnsavedOneDriveChanges = false;
-    let lastOneDriveModified = 0;
-    let oneDriveAutoSaveInterval = null;
-    let oneDriveDebounceTimer = null;
+    // Edit Mode flag (session toggle)
+    let isEditMode = false;
+
+    // GitHub Cloud Database Sync State (Config stored separately in localStorage, NEVER pushed to GitHub)
+    let ghConfig = {
+      owner: '',
+      repo: '',
+      branch: 'data',
+      filePath: 'white_docket_db.json',
+      token: '',
+      autoConnect: false
+    };
+    let ghIsConnected = false;
+    let ghIsSyncing = false;
+    let ghLastSha = null;
+    let ghLastEtag = null;
+    let hasUnsavedGitHubChanges = false;
+    let ghPollInterval = null;
+    let ghDebounceTimer = null;
 
     let pendingDiscardBoxId = null;
     let currentlyEditingFile = null;
@@ -1022,96 +1193,326 @@
       return isoStr;
     }
 
-    function flashAutoSaveIndicator(customText) {
-      const pill = document.getElementById('auto-save-pill');
-      const txt = document.getElementById('auto-save-text');
-      const isOneDriveOnline = Boolean(oneDriveFileHandle && navigator.onLine);
-      if (txt) {
-        txt.textContent = customText || (isOneDriveOnline ? "OneDrive Saved ✓" : "Local Saved ✓");
+    function formatCurrentSyncTime() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // Live Online / Offline Status Check
+    function updateInternetOnlineStatus() {
+      const pill = document.getElementById('internet-status-pill');
+      const dotWrap = document.getElementById('internet-dot-wrapper');
+      const txt = document.getElementById('internet-status-text');
+      const isOnline = navigator.onLine;
+
+      if (isOnline) {
+        if (pill) {
+          pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 transition-colors";
+          pill.title = "Online — Internet / Network Connected";
+        }
+        if (dotWrap) {
+          dotWrap.innerHTML = `
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          `;
+        }
+        if (txt) txt.textContent = "Online";
+      } else {
+        if (pill) {
+          pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 transition-colors";
+          pill.title = "Offline — No Internet Connection";
+        }
+        if (dotWrap) {
+          dotWrap.innerHTML = `
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+          `;
+        }
+        if (txt) txt.textContent = "Offline";
       }
-      if (pill) {
-        pill.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300');
+    }
+
+    // Update Sync Time Indicator
+    function updateSyncTimeDisplay(animate = false) {
+      const timeStr = formatCurrentSyncTime();
+      appState.lastSyncTime = timeStr;
+      const pill = document.getElementById('sync-time-pill');
+      const txt = document.getElementById('sync-time-text');
+      const icon = document.getElementById('sync-time-icon');
+
+      if (txt) {
+        txt.textContent = `Sync: ${timeStr}`;
+      }
+      if (pill && animate) {
+        pill.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300', 'border-emerald-400');
+        if (icon) icon.classList.add('animate-spin');
         setTimeout(() => {
-          pill.classList.remove('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300');
-        }, 1200);
+          pill.classList.remove('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300', 'border-emerald-400');
+          if (icon) icon.classList.remove('animate-spin');
+        }, 1000);
+      }
+    }
+
+    async function triggerManualSyncNow() {
+      updateInternetOnlineStatus();
+      if (ghIsConnected && navigator.onLine) {
+        if (hasUnsavedGitHubChanges && ghConfig.token) {
+          const ok = await pushStateToGitHub(false);
+          if (ok) showToast(`🟢 Saved & Synced to GitHub at ${appState.lastSyncTime}`);
+        } else {
+          const res = await fetchFromGitHub(false, true);
+          if (res && res.ok) {
+            updateSyncTimeDisplay(true);
+            showToast(`🔄 Pulled latest from GitHub at ${appState.lastSyncTime}`);
+          }
+        }
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSyncTimeDisplay(true);
+        showToast(`💾 Saved locally at ${appState.lastSyncTime} (GitHub DB Offline)`);
       }
     }
 
     // ========================================================
-    // ONEDRIVE LIVE SYNC MODAL & SINGLE-FILE AUTO-SAVE ENGINE
+    // EDIT MODE TOGGLE
     // ========================================================
-    function openOneDriveModal() {
-      updateOneDriveUI();
-      document.getElementById('onedrive-modal').classList.remove('hidden');
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      updateEditModeUI();
+      renderFileRack();
+      if (!document.getElementById('staging-queue-modal').classList.contains('hidden')) {
+        renderStagingQueueList();
+      }
+      if (isEditMode) {
+        showToast("✏️ Edit Mode ON — දැන් ඕනෑම ෆයිල් එකක දිනය නිවැරදි කළ හැක.");
+      } else {
+        showToast("🔒 Edit Mode OFF — සාමාන්‍ය ආරක්ෂිත මාදිලිය සක්‍රීයයි.");
+      }
+    }
+
+    function updateEditModeUI() {
+      const btn = document.getElementById('header-edit-mode-btn');
+      const txt = document.getElementById('header-edit-mode-text');
+      const banner = document.getElementById('edit-mode-banner');
+
+      if (isEditMode) {
+        if (btn) {
+          btn.className = "flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-300 shadow-md shadow-emerald-500/30 transition active:scale-95 animate-pulse";
+        }
+        if (txt) txt.textContent = "Edit Mode: ON";
+        if (banner) banner.classList.remove('hidden');
+      } else {
+        if (btn) {
+          btn.className = "flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 shadow-sm transition active:scale-95";
+        }
+        if (txt) txt.textContent = "Edit Mode: OFF";
+        if (banner) banner.classList.add('hidden');
+      }
       if (window.lucide) lucide.createIcons();
     }
 
-    function closeOneDriveModal() {
-      document.getElementById('onedrive-modal').classList.add('hidden');
+    // ========================================================
+    // GITHUB CLOUD LIVE SYNC MODAL & CONFLICT-FREE AUTO-SAVE ENGINE
+    // ========================================================
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
     }
 
-    function updateOneDriveUI() {
-      const isOnline = Boolean(oneDriveFileHandle && navigator.onLine);
-      appState.oneDriveConnected = isOnline;
+    function base64ToUtf8(b64) {
+      const clean = (b64 || '').replace(/\s/g, '');
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function detectGitHubPagesRepo() {
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host.endsWith('.github.io')) {
+        const owner = host.slice(0, -'.github.io'.length);
+        const parts = (window.location.pathname || '').split('/').filter(Boolean);
+        const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
+        return { owner, repo };
+      }
+      return { owner: '', repo: '' };
+    }
+
+    const DEFAULT_GH_DB = {
+      owner: 'damikashehan-svg',
+      repo: 'MAS-KREEDA-WHITE-DOCKET-DB',
+      branch: 'data',
+      filePath: 'white_docket_db.json'
+    };
+
+    function loadSavedGitHubConfig() {
+      const detected = detectGitHubPagesRepo();
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          ghConfig = {
+            owner: parsed.owner || DEFAULT_GH_DB.owner || detected.owner || '',
+            repo: parsed.repo || DEFAULT_GH_DB.repo || detected.repo || '',
+            branch: parsed.branch || DEFAULT_GH_DB.branch || 'data',
+            filePath: parsed.filePath || DEFAULT_GH_DB.filePath || 'white_docket_db.json',
+            token: parsed.token || '',
+            autoConnect: Boolean(parsed.autoConnect)
+          };
+          return;
+        }
+      } catch (e) {
+        console.warn("Could not parse saved GitHub config:", e);
+      }
+      ghConfig = {
+        owner: DEFAULT_GH_DB.owner || detected.owner || '',
+        repo: DEFAULT_GH_DB.repo || detected.repo || '',
+        branch: DEFAULT_GH_DB.branch,
+        filePath: DEFAULT_GH_DB.filePath,
+        token: '',
+        autoConnect: false
+      };
+    }
+
+    function saveGitHubConfigToLocal() {
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+    }
+
+    function buildGitHubHeaders(includeAuth = true, etag = null) {
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (includeAuth && ghConfig.token) {
+        headers['Authorization'] = `Bearer ${ghConfig.token}`;
+      }
+      if (etag) {
+        headers['If-None-Match'] = etag;
+      }
+      return headers;
+    }
+
+    function getGitHubContentApiUrl() {
+      const encodedPath = ghConfig.filePath
+        .split('/')
+        .filter(Boolean)
+        .map(encodeURIComponent)
+        .join('/');
+      return `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}`;
+    }
+
+    function openGitHubModal() {
+      const ownerInput = document.getElementById('gh-owner-input');
+      const repoInput = document.getElementById('gh-repo-input');
+      const branchInput = document.getElementById('gh-branch-input');
+      const pathInput = document.getElementById('gh-filepath-input');
+      const tokenInput = document.getElementById('gh-token-input');
+
+      if (ownerInput) ownerInput.value = ghConfig.owner || '';
+      if (repoInput) repoInput.value = ghConfig.repo || '';
+      if (branchInput) branchInput.value = ghConfig.branch || 'data';
+      if (pathInput) pathInput.value = ghConfig.filePath || 'white_docket_db.json';
+      if (tokenInput) tokenInput.value = ghConfig.token || '';
+
+      updateGitHubUI();
+      document.getElementById('github-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeGitHubModal() {
+      document.getElementById('github-modal').classList.add('hidden');
+    }
+
+    function toggleGitHubTokenVisibility() {
+      const input = document.getElementById('gh-token-input');
+      const btn = document.getElementById('gh-toggle-token-btn');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (btn) btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        if (btn) btn.textContent = 'Show';
+      }
+    }
+
+    function updateGitHubUI() {
+      const isOnline = Boolean(ghIsConnected && navigator.onLine);
+      const isReadOnly = isOnline && !ghConfig.token;
+      appState.githubConnected = isOnline;
 
       const headerBadge = document.getElementById('header-sync-status-badge');
       const headerDotWrapper = document.getElementById('header-sync-dot-wrapper');
       const headerText = document.getElementById('header-sync-status-text');
 
-      const modalStatusBox = document.getElementById('onedrive-modal-status-box');
-      const modalStatusText = document.getElementById('onedrive-modal-status-text');
-      const modalDisconnectBtn = document.getElementById('onedrive-modal-disconnect-btn');
+      const modalStatusBox = document.getElementById('github-modal-status-box');
+      const modalStatusText = document.getElementById('github-modal-status-text');
+      const modalDisconnectBtn = document.getElementById('github-modal-disconnect-btn');
+
+      if (ghIsSyncing) {
+        if (headerBadge) {
+          headerBadge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 cursor-pointer transition";
+        }
+        if (headerDotWrapper) {
+          headerDotWrapper.innerHTML = `<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>`;
+        }
+        if (headerText) headerText.textContent = "GitHub: Syncing...";
+        return;
+      }
 
       if (isOnline) {
         if (headerBadge) {
-          headerBadge.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-sm shadow-emerald-500/10 cursor-pointer transition active:scale-95";
-          headerBadge.title = `Connected to single OneDrive DB: ${oneDriveFileName}`;
+          headerBadge.className = isReadOnly
+            ? "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 border border-blue-300 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/60 shadow-sm cursor-pointer transition active:scale-95"
+            : "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-sm shadow-emerald-500/10 cursor-pointer transition active:scale-95";
+          headerBadge.title = `Connected to GitHub: ${ghConfig.owner}/${ghConfig.repo} (${ghConfig.branch}) • ${ghConfig.filePath}`;
         }
         if (headerDotWrapper) {
+          const dotColor = isReadOnly ? 'bg-blue-500' : 'bg-emerald-500';
+          const pingColor = isReadOnly ? 'bg-blue-400' : 'bg-emerald-400';
           headerDotWrapper.innerHTML = `
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${pingColor} opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 ${dotColor}"></span>
           `;
         }
         if (headerText) {
-          headerText.textContent = "OneDrive: Online";
+          headerText.textContent = isReadOnly ? "GitHub: Read-Only" : "GitHub DB: Online";
         }
 
         if (modalStatusBox) {
           modalStatusBox.className = "px-3.5 py-2.5 rounded-xl bg-emerald-950/70 border border-emerald-700/80 text-xs font-semibold text-emerald-300 flex items-center justify-between gap-2";
         }
         if (modalStatusText) {
-          modalStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>Online: ${oneDriveFileName || 'Connected DB'}`;
+          const modeLabel = isReadOnly ? "Read-Only" : "Read/Write";
+          modalStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>${modeLabel}: ${ghConfig.owner}/${ghConfig.repo} (${ghConfig.branch})`;
         }
-        if (modalDisconnectBtn) {
-          modalDisconnectBtn.classList.remove('hidden');
-        }
+        if (modalDisconnectBtn) modalDisconnectBtn.classList.remove('hidden');
       } else {
         if (headerBadge) {
-          headerBadge.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95";
-          headerBadge.title = "Click to connect OneDrive DB File";
+          headerBadge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/60 shadow-sm shadow-red-500/10 cursor-pointer transition active:scale-95";
+          headerBadge.title = "Click to connect GitHub Cloud DB";
         }
         if (headerDotWrapper) {
-          headerDotWrapper.innerHTML = `
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-          `;
+          headerDotWrapper.innerHTML = `<span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>`;
         }
-        if (headerText) {
-          headerText.textContent = "OneDrive: Offline";
-        }
+        if (headerText) headerText.textContent = "GitHub DB: Offline";
 
         if (modalStatusBox) {
           modalStatusBox.className = "px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-xs font-semibold text-red-300 flex items-center justify-between gap-2";
         }
         if (modalStatusText) {
-          const reason = !navigator.onLine 
-            ? "Offline — Network disconnected" 
-            : "Offline — No OneDrive DB file selected";
+          const reason = !navigator.onLine
+            ? "Offline — Network disconnected"
+            : "Offline — Configure GitHub repository & token";
           modalStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5"></span>${reason}`;
         }
-        if (modalDisconnectBtn) {
-          modalDisconnectBtn.classList.add('hidden');
-        }
+        if (modalDisconnectBtn) modalDisconnectBtn.classList.add('hidden');
       }
     }
 
@@ -1121,8 +1522,11 @@
       if (Array.isArray(parsed.boxes)) appState.boxes = parsed.boxes;
       if (Array.isArray(parsed.stagingQueue)) appState.stagingQueue = parsed.stagingQueue;
       if (Array.isArray(parsed.changeLogs)) appState.changeLogs = parsed.changeLogs;
+      if (Array.isArray(parsed.undoStack)) appState.undoStack = parsed.undoStack;
+      if (Array.isArray(parsed.redoStack)) appState.redoStack = parsed.redoStack;
       if (parsed.boxLimit) appState.boxLimit = parsed.boxLimit;
       if (parsed.lastStoredBy !== undefined) appState.lastStoredBy = parsed.lastStoredBy;
+      if (parsed.docketsCompletedDate !== undefined) appState.docketsCompletedDate = parsed.docketsCompletedDate;
       if (parsed.selectedPrintBoxId) appState.selectedPrintBoxId = parsed.selectedPrintBoxId;
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1135,14 +1539,13 @@
       populatePrintBoxSelector();
       loadBoxToPrintPreview();
       updateChangeLogBadges();
+      updateUndoRedoButtons();
       return true;
     }
 
-    // Merge remote OneDrive data with pending local edits so no PC ever creates a OneDrive conflict copy
     function mergeRemoteWithLocalBeforeSave(remoteData) {
       if (!remoteData || typeof remoteData !== 'object') return;
 
-      // Merge archived boxes by unique Box ID (preserving both remote and newly added local boxes)
       if (Array.isArray(remoteData.boxes)) {
         const localBoxMap = new Map(appState.boxes.map(b => [b.id, b]));
         remoteData.boxes.forEach(rb => {
@@ -1152,7 +1555,6 @@
         });
       }
 
-      // Merge changeLogs by unique Log ID (latest 50)
       if (Array.isArray(remoteData.changeLogs)) {
         const logMap = new Map();
         [...(appState.changeLogs || []), ...remoteData.changeLogs].forEach(l => {
@@ -1164,304 +1566,515 @@
       }
     }
 
-    async function selectExistingOneDriveFile() {
-      if (!window.showOpenFilePicker) {
-        showToast("Your browser does not support direct file access. Please use Microsoft Edge or Chrome.", true);
-        return;
+    async function ensureGitHubBranchExists() {
+      if (!ghConfig.token) return false;
+      const baseApi = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}`;
+
+      // Check if target branch already exists
+      const refCheck = await fetch(`${baseApi}/git/ref/heads/${encodeURIComponent(ghConfig.branch)}`, {
+        headers: buildGitHubHeaders(true),
+        cache: 'no-store'
+      });
+      if (refCheck.ok) return true;
+      if (refCheck.status !== 404) return false;
+
+      // Branch doesn't exist yet -> create it from repository's default branch
+      const repoRes = await fetch(baseApi, { headers: buildGitHubHeaders(true), cache: 'no-store' });
+      if (!repoRes.ok) return false;
+      const repoData = await repoRes.json();
+      const defaultBranch = repoData.default_branch || 'main';
+
+      const defaultRefRes = await fetch(`${baseApi}/git/ref/heads/${encodeURIComponent(defaultBranch)}`, {
+        headers: buildGitHubHeaders(true),
+        cache: 'no-store'
+      });
+      if (!defaultRefRes.ok) return false;
+      const defaultRef = await defaultRefRes.json();
+      const headSha = defaultRef?.object?.sha;
+      if (!headSha) return false;
+
+      const createRes = await fetch(`${baseApi}/git/refs`, {
+        method: 'POST',
+        headers: { ...buildGitHubHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ref: `refs/heads/${ghConfig.branch}`,
+          sha: headSha
+        })
+      });
+      return createRes.ok;
+    }
+
+    async function fetchFromGitHub(useEtag = false, forceApply = false, applyToState = true) {
+      if (!ghConfig.owner || !ghConfig.repo || !navigator.onLine) {
+        return { ok: false, error: 'Missing repository details or offline' };
       }
 
+      const url = `${getGitHubContentApiUrl()}?ref=${encodeURIComponent(ghConfig.branch)}&_t=${Date.now()}`;
       try {
-        const [handle] = await window.showOpenFilePicker({
-          types: [{
-            description: 'OneDrive JSON Database File',
-            accept: { 'application/json': ['.json'] }
-          }],
-          multiple: false
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: buildGitHubHeaders(true, useEtag ? ghLastEtag : null),
+          cache: 'no-store'
         });
 
-        const perm = await handle.requestPermission({ mode: 'readwrite' });
-        if (perm !== 'granted') {
-          showToast("Read/Write permission is required to auto-save to OneDrive.", true);
-          return;
+        if (res.status === 304) {
+          return { ok: true, unchanged: true };
         }
 
-        const file = await handle.getFile();
-        const text = await file.text();
+        if (res.status === 404) {
+          ghLastSha = null;
+          ghLastEtag = null;
+          return { ok: false, notFound: true, status: 404 };
+        }
 
-        oneDriveFileHandle = handle;
-        oneDriveFileName = handle.name;
-        lastOneDriveModified = file.lastModified;
-        hasUnsavedOneDriveChanges = false;
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          return { ok: false, status: res.status, error: errBody.message || `HTTP ${res.status}` };
+        }
 
-        let loadedFromRemote = false;
-        if (text && text.trim().length > 0) {
-          try {
-            const parsed = JSON.parse(text);
-            if (parsed && (parsed.rackFiles || parsed.boxes)) {
-              applyLoadedRemoteState(parsed);
-              loadedFromRemote = true;
-            }
-          } catch (parseErr) {
-            console.warn("Selected JSON was empty or non-standard, initializing with current state.");
+        const etag = res.headers.get('ETag');
+        const data = await res.json();
+        const remoteSha = data.sha;
+
+        if (!forceApply && remoteSha && remoteSha === ghLastSha) {
+          if (etag) ghLastEtag = etag;
+          return { ok: true, unchanged: true };
+        }
+
+        let parsed = null;
+        if (data.content) {
+          const decodedText = base64ToUtf8(data.content);
+          if (decodedText && decodedText.trim().length > 0) {
+            parsed = JSON.parse(decodedText);
           }
         }
 
-        updateOneDriveUI();
-        startOneDriveAutoSaveLoop();
+        ghLastSha = remoteSha;
+        if (etag) ghLastEtag = etag;
 
-        // Only write immediately if the file was empty; if it already had shared data, DO NOT overwrite it unnecessarily!
-        if (!loadedFromRemote) {
-          hasUnsavedOneDriveChanges = true;
-          await writeStateToOneDriveFile(true);
-        } else {
-          flashAutoSaveIndicator("OneDrive Synced ✓");
+        if (parsed && (parsed.rackFiles || parsed.boxes)) {
+          if (applyToState) {
+            applyLoadedRemoteState(parsed);
+          }
+          return { ok: true, loaded: applyToState, data: parsed, sha: remoteSha };
         }
 
-        closeOneDriveModal();
-        showToast(`🟢 Connected to "${handle.name}" — Single-file auto-save active!`);
+        return { ok: true, loaded: false, sha: remoteSha };
       } catch (err) {
-        if (err.name === 'AbortError') return;
-        console.error("Select OneDrive file error:", err);
-        if (err.name === 'SecurityError') {
-          showToast("Preview iframe blocks file picker. Open this HTML file directly in Edge/Chrome.", true);
-        } else {
-          showToast("Could not connect OneDrive DB file. Please try again.", true);
-        }
+        console.error("GitHub fetch error:", err);
+        return { ok: false, error: err.message || 'Network error' };
       }
     }
 
-    async function createNewOneDriveFile() {
-      if (!window.showSaveFilePicker) {
-        showToast("Your browser does not support direct file creation. Please use Microsoft Edge or Chrome.", true);
-        return;
-      }
-
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: 'MAS_KREEDA_SAP_White_Docket_DB.json',
-          types: [{
-            description: 'OneDrive JSON Database File',
-            accept: { 'application/json': ['.json'] }
-          }]
-        });
-
-        const perm = await handle.requestPermission({ mode: 'readwrite' });
-        if (perm !== 'granted') {
-          showToast("Write permission is required to save the OneDrive DB file.", true);
-          return;
-        }
-
-        oneDriveFileHandle = handle;
-        oneDriveFileName = handle.name;
-        hasUnsavedOneDriveChanges = true;
-
-        updateOneDriveUI();
-        startOneDriveAutoSaveLoop();
-        await writeStateToOneDriveFile(true);
-        closeOneDriveModal();
-        showToast(`🟢 Created "${handle.name}" — Auto-saving on changes!`);
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        console.error("Create OneDrive file error:", err);
-        if (err.name === 'SecurityError') {
-          showToast("Preview iframe blocks file picker. Open this HTML file directly in Edge/Chrome.", true);
-        } else {
-          showToast("Failed to create OneDrive DB file.", true);
-        }
-      }
+    function buildSyncPayload() {
+      return {
+        rackFiles: appState.rackFiles,
+        boxes: appState.boxes,
+        stagingQueue: appState.stagingQueue,
+        changeLogs: appState.changeLogs,
+        undoStack: appState.undoStack,
+        redoStack: appState.redoStack,
+        selectedPrintBoxId: appState.selectedPrintBoxId,
+        theme: appState.theme,
+        boxLimit: appState.boxLimit,
+        lastStoredBy: appState.lastStoredBy,
+        docketsCompletedDate: appState.docketsCompletedDate,
+        lastSyncedAt: new Date().toISOString()
+      };
     }
 
-    function disconnectOneDriveFile() {
-      oneDriveFileHandle = null;
-      oneDriveFileName = '';
-      lastOneDriveModified = 0;
-      hasUnsavedOneDriveChanges = false;
-      appState.oneDriveConnected = false;
-      if (oneDriveDebounceTimer) {
-        clearTimeout(oneDriveDebounceTimer);
-        oneDriveDebounceTimer = null;
+    async function pushStateToGitHub(isInitialConnect = false, retryCount = 0) {
+      if (!ghConfig.owner || !ghConfig.repo) {
+        updateGitHubUI();
+        return false;
       }
-      if (oneDriveAutoSaveInterval) {
-        clearInterval(oneDriveAutoSaveInterval);
-        oneDriveAutoSaveInterval = null;
-      }
-      updateOneDriveUI();
-      showToast("🔴 Disconnected from OneDrive file (Offline Mode).");
-    }
 
-    // Debounced write so rapid clicks batch into ONE clean single-file write (prevents OneDrive PC-name conflict copies)
-    function scheduleOneDriveSave() {
-      if (!oneDriveFileHandle || !navigator.onLine) return;
-      if (oneDriveDebounceTimer) {
-        clearTimeout(oneDriveDebounceTimer);
-      }
-      oneDriveDebounceTimer = setTimeout(() => {
-        oneDriveDebounceTimer = null;
-        if (hasUnsavedOneDriveChanges) {
-          writeStateToOneDriveFile();
-        }
-      }, 1500);
-    }
-
-    async function writeStateToOneDriveFile(isInitialConnect = false) {
-      if (!oneDriveFileHandle) {
-        updateOneDriveUI();
-        return;
+      if (!ghConfig.token) {
+        updateGitHubUI();
+        return false;
       }
 
       if (!navigator.onLine) {
-        updateOneDriveUI();
-        return;
+        updateGitHubUI();
+        return false;
       }
 
-      // Never overwrite OneDrive if there are no unsaved local changes!
-      if (!hasUnsavedOneDriveChanges && !isInitialConnect) {
-        return;
+      if (!hasUnsavedGitHubChanges && !isInitialConnect) {
+        return true;
       }
 
-      // Serialize writes so two writes never overlap
-      if (isWritingToOneDrive) {
-        return;
+      if (ghIsSyncing && retryCount === 0) {
+        return false;
       }
 
-      isWritingToOneDrive = true;
+      ghIsSyncing = true;
+      updateGitHubUI();
+
       try {
-        // Before writing, check if another PC updated the file since our last read/write
-        if (!isInitialConnect && lastOneDriveModified > 0) {
-          try {
-            const latestFile = await oneDriveFileHandle.getFile();
-            if (latestFile.lastModified > lastOneDriveModified) {
-              const latestText = await latestFile.text();
-              if (latestText && latestText.trim().length > 0) {
-                const remoteJson = JSON.parse(latestText);
-                mergeRemoteWithLocalBeforeSave(remoteJson);
-              }
-            }
-          } catch (readBeforeWriteErr) {
-            console.warn("Pre-write merge check skipped:", readBeforeWriteErr);
-          }
-        }
+        const jsonString = JSON.stringify(buildSyncPayload(), null, 2);
+        const encodedContent = utf8ToBase64(jsonString);
+        const nowLabel = new Date().toISOString().replace('T', ' ').slice(0, 19);
 
-        const payload = {
-          ...appState,
-          oneDriveConnected: true,
-          lastSyncedAt: new Date().toISOString()
+        const body = {
+          message: `Update White Docket DB (${nowLabel}) [skip ci]`,
+          content: encodedContent,
+          branch: ghConfig.branch
         };
 
-        const writable = await oneDriveFileHandle.createWritable({ keepExistingData: false });
-        await writable.write(JSON.stringify(payload, null, 2));
-        await writable.close();
-
-        const updatedFile = await oneDriveFileHandle.getFile();
-        lastOneDriveModified = updatedFile.lastModified;
-        hasUnsavedOneDriveChanges = false;
-
-        updateOneDriveUI();
-        flashAutoSaveIndicator("OneDrive Saved ✓");
-      } catch (err) {
-        console.error("OneDrive auto-save write error:", err);
-        oneDriveFileHandle = null;
-        oneDriveFileName = '';
-        appState.oneDriveConnected = false;
-        updateOneDriveUI();
-        if (!isInitialConnect) {
-          showToast("🔴 OneDrive connection lost! Click 'OneDrive: Offline' to re-select the file.", true);
+        if (ghLastSha) {
+          body.sha = ghLastSha;
         }
+
+        const res = await fetch(getGitHubContentApiUrl(), {
+          method: 'PUT',
+          headers: {
+            ...buildGitHubHeaders(true),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        // Handle 409 Conflict or 422 stale SHA (another PC updated GitHub first)
+        if ((res.status === 409 || res.status === 422) && retryCount < 2) {
+          const latest = await fetchFromGitHub(false, true, false);
+          if (latest && latest.data) {
+            mergeRemoteWithLocalBeforeSave(latest.data);
+          } else if (latest && latest.notFound) {
+            await ensureGitHubBranchExists();
+          }
+          ghIsSyncing = false;
+          return await pushStateToGitHub(isInitialConnect, retryCount + 1);
+        }
+
+        if (res.status === 404 && retryCount < 1) {
+          const created = await ensureGitHubBranchExists();
+          if (created) {
+            ghIsSyncing = false;
+            return await pushStateToGitHub(isInitialConnect, retryCount + 1);
+          }
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const errMsg = errData.message || `HTTP ${res.status}`;
+          console.error("GitHub push error:", res.status, errMsg);
+          if (res.status === 401 || res.status === 403) {
+            showToast(`🔴 GitHub Auth Error (${res.status}): Token permissions check කරන්න (Contents: Read & Write).`, true);
+          } else {
+            showToast(`🔴 GitHub Save failed: ${errMsg}`, true);
+          }
+          return false;
+        }
+
+        const resJson = await res.json();
+        ghLastSha = resJson?.content?.sha || ghLastSha;
+        ghLastEtag = null;
+        hasUnsavedGitHubChanges = false;
+        ghIsConnected = true;
+
+        updateSyncTimeDisplay(true);
+        return true;
+      } catch (err) {
+        console.error("GitHub push exception:", err);
+        if (!isInitialConnect) {
+          showToast("🔴 GitHub save error — local backup preserved. Will retry when online.", true);
+        }
+        return false;
       } finally {
-        isWritingToOneDrive = false;
-        // If new changes arrived while we were writing, schedule one clean follow-up write
-        if (hasUnsavedOneDriveChanges) {
-          scheduleOneDriveSave();
+        ghIsSyncing = false;
+        updateGitHubUI();
+        if (hasUnsavedGitHubChanges && ghIsConnected && navigator.onLine) {
+          scheduleGitHubSave();
         }
       }
     }
 
-    function startOneDriveAutoSaveLoop() {
-      if (oneDriveAutoSaveInterval) {
-        clearInterval(oneDriveAutoSaveInterval);
+    async function connectGitHubSync(isAutoStart = false) {
+      if (!isAutoStart) {
+        const owner = (document.getElementById('gh-owner-input')?.value || '').trim();
+        const repo = (document.getElementById('gh-repo-input')?.value || '').trim();
+        const branch = (document.getElementById('gh-branch-input')?.value || 'data').trim() || 'data';
+        const filePath = (document.getElementById('gh-filepath-input')?.value || 'white_docket_db.json').trim().replace(/^\/+/, '') || 'white_docket_db.json';
+        const token = (document.getElementById('gh-token-input')?.value || '').trim();
+
+        if (!owner || !repo) {
+          showToast("කරුණාකර GitHub Username සහ Repository Name ඇතුළත් කරන්න.", true);
+          return;
+        }
+
+        ghConfig = { owner, repo, branch, filePath, token, autoConnect: true };
+        saveGitHubConfigToLocal();
       }
 
-      // Every 5 seconds:
-      // 1) If local changes are pending -> flush save to the single OneDrive file
-      // 2) If NO local changes are pending -> ONLY read/check if another PC updated the file (never blindly overwrite!)
-      oneDriveAutoSaveInterval = setInterval(async () => {
-        if (!oneDriveFileHandle) {
-          updateOneDriveUI();
-          return;
+      if (!ghConfig.owner || !ghConfig.repo) return;
+      if (!navigator.onLine) {
+        updateGitHubUI();
+        if (!isAutoStart) showToast("🔴 Internet Offline! Online වූ පසු ස්වයංක්‍රීයව connect වේ.", true);
+        return;
+      }
+
+      ghIsSyncing = true;
+      updateGitHubUI();
+
+      // Try loading existing DB file from GitHub first
+      const fetchRes = await fetchFromGitHub(false, true);
+      ghIsSyncing = false;
+
+      if (fetchRes.ok) {
+        ghIsConnected = true;
+        hasUnsavedGitHubChanges = false;
+        updateGitHubUI();
+        updateSyncTimeDisplay(true);
+        startGitHubPollLoop();
+        if (!isAutoStart) {
+          closeGitHubModal();
+          const modeTxt = ghConfig.token ? "Live Read/Write Sync Active" : "Read-Only Mode (Add Token to Save)";
+          showToast(`🟢 Connected to ${ghConfig.owner}/${ghConfig.repo} — ${modeTxt}!`);
         }
+        return;
+      }
 
-        if (!navigator.onLine) {
-          updateOneDriveUI();
-          return;
-        }
-
-        if (isWritingToOneDrive) return;
-
-        try {
-          if (hasUnsavedOneDriveChanges) {
-            await writeStateToOneDriveFile();
-            return;
+      // If file doesn't exist yet on GitHub, create branch (if needed) and upload initial DB
+      if (fetchRes.notFound) {
+        if (!ghConfig.token) {
+          ghIsConnected = false;
+          updateGitHubUI();
+          if (!isAutoStart) {
+            showToast("⚠️ Database file not found yet. Add your GitHub Token to create it automatically.", true);
           }
+          return;
+        }
 
-          // Read-only check when idle so idle PCs NEVER trigger OneDrive sync conflicts
-          const file = await oneDriveFileHandle.getFile();
-          if (lastOneDriveModified > 0 && file.lastModified > lastOneDriveModified) {
-            const remoteText = await file.text();
-            if (remoteText && remoteText.trim().length > 0) {
-              const remoteData = JSON.parse(remoteText);
-              if (remoteData && (remoteData.rackFiles || remoteData.boxes)) {
-                applyLoadedRemoteState(remoteData);
-                lastOneDriveModified = file.lastModified;
-                updateOneDriveUI();
-                flashAutoSaveIndicator("OneDrive Synced ✓");
-              }
+        await ensureGitHubBranchExists();
+        hasUnsavedGitHubChanges = true;
+        const pushed = await pushStateToGitHub(true);
+        if (pushed) {
+          ghIsConnected = true;
+          startGitHubPollLoop();
+          if (!isAutoStart) {
+            closeGitHubModal();
+            showToast(`🟢 Created ${ghConfig.filePath} on GitHub (${ghConfig.branch}) — Live Sync Active!`);
+          }
+        }
+        return;
+      }
+
+      // Auth or repo error
+      ghIsConnected = false;
+      updateGitHubUI();
+      if (!isAutoStart) {
+        showToast(`🔴 GitHub Connect Error: ${fetchRes.error || 'Check repo name & token'}`, true);
+      }
+    }
+
+    async function pullFromGitHubManual() {
+      const owner = (document.getElementById('gh-owner-input')?.value || '').trim();
+      const repo = (document.getElementById('gh-repo-input')?.value || '').trim();
+      if (owner && repo) {
+        ghConfig.owner = owner;
+        ghConfig.repo = repo;
+        ghConfig.branch = (document.getElementById('gh-branch-input')?.value || 'data').trim() || 'data';
+        ghConfig.filePath = (document.getElementById('gh-filepath-input')?.value || 'white_docket_db.json').trim().replace(/^\/+/, '');
+        ghConfig.token = (document.getElementById('gh-token-input')?.value || '').trim();
+        saveGitHubConfigToLocal();
+      }
+      const res = await fetchFromGitHub(false, true);
+      if (res.ok) {
+        ghIsConnected = true;
+        updateGitHubUI();
+        updateSyncTimeDisplay(true);
+        showToast("🔄 Latest data pulled from GitHub successfully!");
+      } else {
+        showToast(`🔴 Pull failed: ${res.error || 'Not found'}`, true);
+      }
+    }
+
+    async function pushToGitHubManual() {
+      const owner = (document.getElementById('gh-owner-input')?.value || '').trim();
+      const repo = (document.getElementById('gh-repo-input')?.value || '').trim();
+      const token = (document.getElementById('gh-token-input')?.value || '').trim();
+      if (!owner || !repo || !token) {
+        showToast("⚠️ Save කිරීමට GitHub Username, Repo සහ Token අවශ්‍යයි.", true);
+        return;
+      }
+      ghConfig.owner = owner;
+      ghConfig.repo = repo;
+      ghConfig.branch = (document.getElementById('gh-branch-input')?.value || 'data').trim() || 'data';
+      ghConfig.filePath = (document.getElementById('gh-filepath-input')?.value || 'white_docket_db.json').trim().replace(/^\/+/, '');
+      ghConfig.token = token;
+      ghConfig.autoConnect = true;
+      saveGitHubConfigToLocal();
+
+      hasUnsavedGitHubChanges = true;
+      const ok = await pushStateToGitHub(true);
+      if (ok) {
+        startGitHubPollLoop();
+        showToast("🟢 All data saved to GitHub successfully!");
+      }
+    }
+
+    function disconnectGitHubSync() {
+      ghIsConnected = false;
+      ghLastSha = null;
+      ghLastEtag = null;
+      hasUnsavedGitHubChanges = false;
+      ghConfig.autoConnect = false;
+      saveGitHubConfigToLocal();
+
+      if (ghDebounceTimer) {
+        clearTimeout(ghDebounceTimer);
+        ghDebounceTimer = null;
+      }
+      if (ghPollInterval) {
+        clearInterval(ghPollInterval);
+        ghPollInterval = null;
+      }
+      updateGitHubUI();
+      showToast("🔴 Disconnected from GitHub Cloud Sync (Local Offline Mode).");
+    }
+
+    function scheduleGitHubSave() {
+      if (!ghIsConnected || !ghConfig.token || !navigator.onLine) return;
+      if (ghDebounceTimer) {
+        clearTimeout(ghDebounceTimer);
+      }
+      ghDebounceTimer = setTimeout(() => {
+        ghDebounceTimer = null;
+        if (hasUnsavedGitHubChanges) {
+          pushStateToGitHub(false);
+        }
+      }, 1800);
+    }
+
+    function startGitHubPollLoop() {
+      if (ghPollInterval) {
+        clearInterval(ghPollInterval);
+      }
+
+      ghPollInterval = setInterval(async () => {
+        updateInternetOnlineStatus();
+        if (!ghIsConnected || !navigator.onLine || ghIsSyncing) return;
+
+        if (hasUnsavedGitHubChanges && ghConfig.token) {
+          await pushStateToGitHub(false);
+          return;
+        }
+
+        const res = await fetchFromGitHub(true, false);
+        if (res && res.ok && res.loaded) {
+          updateGitHubUI();
+          updateSyncTimeDisplay(true);
+          showToast("🔄 Updated from GitHub (changes synced from another PC)");
+        }
+      }, 15000);
+    }
+
+    function exportLocalJsonBackup() {
+      const jsonStr = JSON.stringify(buildSyncPayload(), null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MAS_White_Docket_Backup_${formatDateIso(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("💾 JSON Backup downloaded!");
+    }
+
+    function importLocalJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (applyLoadedRemoteState(parsed)) {
+            hasUnsavedGitHubChanges = true;
+            if (ghIsConnected && ghConfig.token && navigator.onLine) {
+              scheduleGitHubSave();
             }
+            showToast("✅ JSON Backup imported successfully!");
+          } else {
+            showToast("Invalid JSON backup file.", true);
           }
         } catch (err) {
-          console.warn("5s OneDrive sync check error:", err);
-          oneDriveFileHandle = null;
-          oneDriveFileName = '';
-          appState.oneDriveConnected = false;
-          updateOneDriveUI();
-          showToast("🔴 OneDrive went Offline! Please re-select the DB file.", true);
+          showToast("Failed to parse JSON file.", true);
         }
-      }, 5000);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
-    // Flush any pending unsaved OneDrive changes immediately if user switches tabs or closes window
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && hasUnsavedOneDriveChanges && oneDriveFileHandle && navigator.onLine) {
-        writeStateToOneDriveFile();
+      if (document.visibilityState === 'hidden' && hasUnsavedGitHubChanges && ghIsConnected && ghConfig.token && navigator.onLine) {
+        pushStateToGitHub(false);
       }
     });
 
-    // Listen for browser online/offline network status changes
     window.addEventListener('offline', () => {
-      updateOneDriveUI();
-      showToast("🔴 Internet Offline! OneDrive status changed to Offline.", true);
+      updateInternetOnlineStatus();
+      updateGitHubUI();
+      showToast("🔴 Internet Offline! Changes will save locally until back online.", true);
     });
 
     window.addEventListener('online', () => {
-      updateOneDriveUI();
-      if (oneDriveFileHandle) {
-        showToast("🟢 Back Online! Resuming OneDrive auto-save...");
-        if (hasUnsavedOneDriveChanges) {
-          writeStateToOneDriveFile();
+      updateInternetOnlineStatus();
+      updateGitHubUI();
+      if (ghIsConnected) {
+        showToast("🟢 Back Online! Syncing with GitHub...");
+        if (hasUnsavedGitHubChanges && ghConfig.token) {
+          pushStateToGitHub(false);
+        } else {
+          fetchFromGitHub(false, false);
         }
+      } else if (ghConfig.autoConnect && ghConfig.owner && ghConfig.repo) {
+        connectGitHubSync(true);
+      } else {
+        showToast("🟢 Back Online!");
       }
     });
 
     // ========================================================
-    // CHANGE LOG & UNDO SYSTEM
+    // UNDO, REDO & CHANGE LOG SYSTEM
     // ========================================================
-    function recordChangeLog(actionType, description) {
-      const snapshot = {
+    function createStateSnapshot(description = '') {
+      return {
+        description,
         rackFiles: JSON.parse(JSON.stringify(appState.rackFiles)),
-        stagingQueue: JSON.parse(JSON.stringify(appState.stagingQueue)),
-        boxes: JSON.parse(JSON.stringify(appState.boxes)),
-        boxLimit: appState.boxLimit,
-        lastStoredBy: appState.lastStoredBy
+        stagingQueue: JSON.parse(JSON.stringify(appState.stagingQueue || [])),
+        boxes: JSON.parse(JSON.stringify(appState.boxes || [])),
+        boxLimit: appState.boxLimit || 12,
+        lastStoredBy: appState.lastStoredBy || '',
+        docketsCompletedDate: appState.docketsCompletedDate || '',
+        selectedPrintBoxId: appState.selectedPrintBoxId || null
       };
+    }
+
+    function applyStateSnapshot(snapshot) {
+      if (!snapshot) return;
+      appState.rackFiles = JSON.parse(JSON.stringify(snapshot.rackFiles));
+      appState.stagingQueue = JSON.parse(JSON.stringify(snapshot.stagingQueue || []));
+      appState.boxes = JSON.parse(JSON.stringify(snapshot.boxes || []));
+      appState.boxLimit = snapshot.boxLimit || 12;
+      appState.lastStoredBy = snapshot.lastStoredBy || '';
+      appState.docketsCompletedDate = snapshot.docketsCompletedDate || '';
+      if (snapshot.selectedPrintBoxId !== undefined) {
+        appState.selectedPrintBoxId = snapshot.selectedPrintBoxId;
+      }
+    }
+
+    function recordChangeLog(actionType, description) {
+      const snapshot = createStateSnapshot(description);
+
+      if (!appState.undoStack) appState.undoStack = [];
+      appState.undoStack.push(snapshot);
+      if (appState.undoStack.length > 30) {
+        appState.undoStack.shift();
+      }
+      // New action clears redo history
+      appState.redoStack = [];
 
       const now = new Date();
       const newEntry = {
@@ -1481,7 +2094,130 @@
       }
 
       updateChangeLogBadges();
+      updateUndoRedoButtons();
     }
+
+    function performUndo() {
+      if (!appState.undoStack || appState.undoStack.length === 0) {
+        showToast("Nothing to Undo.", true);
+        return;
+      }
+
+      const prevSnapshot = appState.undoStack.pop();
+      const currentSnapshot = createStateSnapshot(prevSnapshot.description || 'Action');
+
+      if (!appState.redoStack) appState.redoStack = [];
+      appState.redoStack.push(currentSnapshot);
+      if (appState.redoStack.length > 30) {
+        appState.redoStack.shift();
+      }
+
+      applyStateSnapshot(prevSnapshot);
+
+      const now = new Date();
+      if (!appState.changeLogs) appState.changeLogs = [];
+      appState.changeLogs.unshift({
+        id: 'LOG-' + Date.now() + '-UNDO',
+        timestamp: now.toLocaleTimeString(),
+        date: formatDateIso(now),
+        actionType: 'UNDO',
+        description: `↩️ Undo: ${prevSnapshot.description || 'Reverted previous step'}`,
+        snapshot: currentSnapshot
+      });
+
+      refreshAllAfterHistoryChange();
+      showToast(`↩️ Undo: ${prevSnapshot.description || 'Previous step restored'}`);
+    }
+
+    function performRedo() {
+      if (!appState.redoStack || appState.redoStack.length === 0) {
+        showToast("Nothing to Redo.", true);
+        return;
+      }
+
+      const nextSnapshot = appState.redoStack.pop();
+      const currentSnapshot = createStateSnapshot(nextSnapshot.description || 'Action');
+
+      if (!appState.undoStack) appState.undoStack = [];
+      appState.undoStack.push(currentSnapshot);
+      if (appState.undoStack.length > 30) {
+        appState.undoStack.shift();
+      }
+
+      applyStateSnapshot(nextSnapshot);
+
+      const now = new Date();
+      if (!appState.changeLogs) appState.changeLogs = [];
+      appState.changeLogs.unshift({
+        id: 'LOG-' + Date.now() + '-REDO',
+        timestamp: now.toLocaleTimeString(),
+        date: formatDateIso(now),
+        actionType: 'REDO',
+        description: `↪️ Redo: ${nextSnapshot.description || 'Re-applied step'}`,
+        snapshot: currentSnapshot
+      });
+
+      refreshAllAfterHistoryChange();
+      showToast(`↪️ Redo: ${nextSnapshot.description || 'Action re-applied'}`);
+    }
+
+    function refreshAllAfterHistoryChange() {
+      persistState();
+      renderFileRack();
+      renderBoxes();
+      populatePrintBoxSelector();
+      loadBoxToPrintPreview();
+      if (!document.getElementById('changelog-modal').classList.contains('hidden')) {
+        renderChangeLogsList();
+      }
+      if (!document.getElementById('staging-queue-modal').classList.contains('hidden')) {
+        renderStagingQueueList();
+      }
+      updateChangeLogBadges();
+      updateUndoRedoButtons();
+
+      const limitInput = document.getElementById('box-limit-input');
+      if (limitInput) limitInput.value = appState.boxLimit || 12;
+    }
+
+    function updateUndoRedoButtons() {
+      const canUndo = Boolean(appState.undoStack && appState.undoStack.length > 0);
+      const canRedo = Boolean(appState.redoStack && appState.redoStack.length > 0);
+
+      const headerUndo = document.getElementById('header-undo-btn');
+      const headerRedo = document.getElementById('header-redo-btn');
+      const modalUndo = document.getElementById('modal-undo-btn');
+      const modalRedo = document.getElementById('modal-redo-btn');
+
+      if (headerUndo) {
+        headerUndo.disabled = !canUndo;
+        headerUndo.title = canUndo
+          ? `Undo: ${appState.undoStack[appState.undoStack.length - 1].description || 'Last action'} (Ctrl+Z)`
+          : 'Nothing to Undo';
+      }
+      if (headerRedo) {
+        headerRedo.disabled = !canRedo;
+        headerRedo.title = canRedo
+          ? `Redo: ${appState.redoStack[appState.redoStack.length - 1].description || 'Undone action'} (Ctrl+Y)`
+          : 'Nothing to Redo';
+      }
+      if (modalUndo) modalUndo.disabled = !canUndo;
+      if (modalRedo) modalRedo.disabled = !canRedo;
+    }
+
+    // Keyboard Shortcuts: Ctrl+Z (Undo) & Ctrl+Y / Ctrl+Shift+Z (Redo)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        performUndo();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        performRedo();
+      }
+    });
 
     function updateChangeLogBadges() {
       const count = appState.changeLogs ? appState.changeLogs.length : 0;
@@ -1496,6 +2232,7 @@
 
     function openChangeLogModal() {
       renderChangeLogsList();
+      updateUndoRedoButtons();
       document.getElementById('changelog-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -1530,7 +2267,7 @@
         if (log.actionType === 'REMOVE_DOCKET') {
           iconName = "folder-minus";
           badgeColor = "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
-        } else if (log.actionType === 'SET_DATE') {
+        } else if (log.actionType === 'SET_DATE' || log.actionType === 'EDIT_MODE_DATE') {
           iconName = "calendar";
           badgeColor = "bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300";
         } else if (log.actionType === 'ARCHIVE_BOX') {
@@ -1539,6 +2276,9 @@
         } else if (log.actionType === 'DISCARD_BOX') {
           iconName = "trash-2";
           badgeColor = "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300";
+        } else if (log.actionType === 'UNDO' || log.actionType === 'REDO') {
+          iconName = log.actionType === 'UNDO' ? "undo-2" : "redo-2";
+          badgeColor = "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300";
         }
 
         item.innerHTML = `
@@ -1561,7 +2301,7 @@
             title="Revert state to this point"
           >
             <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-            <span>↩️ Revert / Undo</span>
+            <span>↩️ Revert</span>
           </button>
         `;
 
@@ -1578,26 +2318,24 @@
       const targetLog = appState.changeLogs[targetIndex];
       const snapshot = targetLog.snapshot;
 
-      appState.rackFiles = JSON.parse(JSON.stringify(snapshot.rackFiles));
-      appState.stagingQueue = JSON.parse(JSON.stringify(snapshot.stagingQueue || []));
-      appState.boxes = JSON.parse(JSON.stringify(snapshot.boxes || []));
-      appState.boxLimit = snapshot.boxLimit || 12;
-      appState.lastStoredBy = snapshot.lastStoredBy || '';
+      const beforeRevertSnapshot = createStateSnapshot(`Revert to before: ${targetLog.description}`);
+      if (!appState.redoStack) appState.redoStack = [];
+      appState.redoStack.push(beforeRevertSnapshot);
+
+      applyStateSnapshot(snapshot);
 
       appState.changeLogs.splice(0, targetIndex + 1);
-      recordChangeLog('REVERT', `Reverted back to state before: ${targetLog.description}`);
+      const now = new Date();
+      appState.changeLogs.unshift({
+        id: 'LOG-' + Date.now() + '-REV',
+        timestamp: now.toLocaleTimeString(),
+        date: formatDateIso(now),
+        actionType: 'REVERT',
+        description: `Reverted back to state before: ${targetLog.description}`,
+        snapshot: beforeRevertSnapshot
+      });
 
-      persistState();
-      renderFileRack();
-      renderBoxes();
-      populatePrintBoxSelector();
-      loadBoxToPrintPreview();
-      renderChangeLogsList();
-      updateChangeLogBadges();
-
-      const limitInput = document.getElementById('box-limit-input');
-      if (limitInput) limitInput.value = appState.boxLimit;
-
+      refreshAllAfterHistoryChange();
       showToast(`↩️ Reverted successfully: ${targetLog.description}`);
     }
 
@@ -1643,7 +2381,7 @@
 
       queue.forEach((item, index) => {
         const row = document.createElement('div');
-        row.className = "p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between";
+        row.className = "p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2";
         row.innerHTML = `
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs font-mono">
@@ -1651,7 +2389,14 @@
             </span>
             <div>
               <div class="font-black font-mono text-slate-900 dark:text-white">FILE ${item.fileNo}</div>
-              <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400 font-bold">Date: ${item.date}</div>
+              ${isEditMode ? `
+                <div class="flex items-center gap-1.5 mt-1">
+                  <input type="date" value="${item.date}" onchange="updateQueuedDocketDate('${item.id}', this.value)" class="px-2 py-0.5 bg-white dark:bg-slate-900 border border-emerald-400 rounded font-mono text-xs font-bold text-emerald-600 dark:text-emerald-300">
+                  <span class="text-[10px] text-emerald-500 font-bold">Edit Mode</span>
+                </div>
+              ` : `
+                <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400 font-bold">Date: ${item.date}</div>
+              `}
             </div>
           </div>
           <button onclick="removeIndividualQueuedDocket('${item.id}')" class="px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg text-xs font-bold transition flex items-center gap-1" title="Remove this docket from box queue">
@@ -1665,6 +2410,25 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function updateQueuedDocketDate(docketId, newDate) {
+      if (!newDate) return;
+      const item = (appState.stagingQueue || []).find(d => d.id === docketId);
+      if (!item || item.date === newDate) return;
+
+      const oldDate = item.date;
+      recordChangeLog('EDIT_MODE_DATE', `Edited queued docket File ${item.fileNo} date from ${oldDate} to ${newDate}`);
+      item.date = newDate;
+
+      if (appState.rackFiles[item.fileNo] && appState.rackFiles[item.fileNo].date === oldDate) {
+        appState.rackFiles[item.fileNo].date = newDate;
+      }
+
+      persistState();
+      renderFileRack();
+      renderStagingQueueList();
+      showToast(`Updated queued File ${item.fileNo} date to ${newDate}`);
+    }
+
     function removeIndividualQueuedDocket(docketId) {
       const idx = (appState.stagingQueue || []).findIndex(d => d.id === docketId);
       if (idx === -1) return;
@@ -1672,6 +2436,10 @@
       const removedItem = appState.stagingQueue[idx];
       recordChangeLog('REMOVE_FROM_QUEUE', `Removed File ${removedItem.fileNo} [${removedItem.date}] from Box Queue`);
       appState.stagingQueue.splice(idx, 1);
+
+      if ((appState.stagingQueue || []).length < (appState.boxLimit || 12)) {
+        appState.docketsCompletedDate = '';
+      }
 
       persistState();
       renderStagingQueueList();
@@ -1688,8 +2456,11 @@
           if (!appState.boxLimit) appState.boxLimit = 12;
           if (!appState.stagingQueue) appState.stagingQueue = [];
           if (!appState.changeLogs) appState.changeLogs = [];
+          if (!appState.undoStack) appState.undoStack = [];
+          if (!appState.redoStack) appState.redoStack = [];
           if (!appState.lastStoredBy) appState.lastStoredBy = '';
-          appState.oneDriveConnected = false; // Always starts Offline until file is selected in session
+          if (!appState.docketsCompletedDate) appState.docketsCompletedDate = '';
+          appState.githubConnected = false;
           return;
         } catch(e) {
           console.warn("Storage parse error, resetting state.");
@@ -1699,8 +2470,11 @@
       appState.boxLimit = 12;
       appState.stagingQueue = [];
       appState.changeLogs = [];
+      appState.undoStack = [];
+      appState.redoStack = [];
       appState.lastStoredBy = '';
-      appState.oneDriveConnected = false;
+      appState.docketsCompletedDate = '';
+      appState.githubConnected = false;
 
       const today = new Date();
       FILE_NAMES.forEach((fileName, index) => {
@@ -1777,11 +2551,35 @@
         const targetContainer = isTop ? topContainer : bottomContainer;
 
         const card = document.createElement('div');
-        const isRemoved = fileData.isCleared;
+        const isRemoved = Boolean(fileData.isCleared);
+        // Can only set/edit date if docket was removed first OR Edit Mode is enabled!
+        const canSetDate = isRemoved || isEditMode;
 
         card.className = `flex flex-col items-center bg-stone-950 rounded-xl p-2.5 sm:p-3 border transition-all duration-200 group relative ${
-          isRemoved ? 'border-amber-400/80 shadow-amber-500/10' : 'border-stone-800 hover:border-yellow-400/40 shadow-xl'
+          isEditMode
+            ? 'border-emerald-500/70 shadow-emerald-500/10'
+            : isRemoved
+              ? 'border-amber-400/80 shadow-amber-500/10'
+              : 'border-stone-800 hover:border-yellow-400/40 shadow-xl'
         }`;
+
+        const setDateBtnClass = isEditMode
+          ? 'w-full py-1.5 px-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer'
+          : isRemoved
+            ? 'w-full py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-yellow-300 border border-stone-700 hover:border-yellow-400 flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer'
+            : 'w-full py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-stone-900/80 text-stone-500 border border-stone-800 flex items-center justify-center gap-1.5 opacity-60 cursor-not-allowed';
+
+        const setDateBtnLabel = isEditMode
+          ? '✏️ Edit Date (Edit Mode)'
+          : isRemoved
+            ? '📅 Set New Date'
+            : '🔒 Set Date (Locked)';
+
+        const setDateBtnTitle = isEditMode
+          ? 'Edit Mode is ON: Click to fix date'
+          : isRemoved
+            ? 'Docket removed: Click to enter new docket date'
+            : "පළමුව 'Remove Docket' ඔබන්න (Locked until Remove Docket is clicked)";
 
         card.innerHTML = `
           <!-- Physical Binder Spine Design -->
@@ -1837,7 +2635,7 @@
           <!-- Controls -->
           <div class="w-full mt-2.5 space-y-1.5">
             <div class="relative flex items-center bg-stone-900 border border-stone-700 rounded-lg overflow-hidden px-2 py-1 select-none">
-              <i data-lucide="lock" class="w-3 h-3 text-stone-400 mr-1.5 flex-shrink-0" title="Date is locked to prevent accidental edit"></i>
+              <i data-lucide="${canSetDate ? 'unlock' : 'lock'}" class="w-3 h-3 ${isEditMode ? 'text-emerald-400' : canSetDate ? 'text-yellow-400' : 'text-stone-400'} mr-1.5 flex-shrink-0"></i>
               <span class="text-xs font-mono font-bold text-yellow-300 truncate tracking-tight">
                 ${fileData.date || 'No Date Set'}
               </span>
@@ -1845,11 +2643,11 @@
 
             <button 
               onclick="openDateEditModal('${fileName}')"
-              class="w-full py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-yellow-300 border border-stone-700 hover:border-yellow-400 flex items-center justify-center gap-1.5 transition shadow-sm"
-              title="Click here to safely set or change this file date"
+              class="${setDateBtnClass}"
+              title="${setDateBtnTitle}"
             >
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-yellow-400"></i>
-              <span>📅 Set / Edit Date</span>
+              <i data-lucide="${isEditMode ? 'edit-3' : isRemoved ? 'calendar' : 'lock'}" class="w-3.5 h-3.5 ${isEditMode ? 'text-white' : isRemoved ? 'text-yellow-400' : 'text-stone-500'}"></i>
+              <span>${setDateBtnLabel}</span>
             </button>
 
             <button 
@@ -1874,9 +2672,30 @@
     }
 
     function openDateEditModal(fileName) {
+      const fileData = appState.rackFiles[fileName] || { date: '', isCleared: false };
+
+      // Enforce rule: Cannot enter/change date unless Remove Docket was clicked first OR Edit Mode is ON
+      if (!fileData.isCleared && !isEditMode) {
+        showToast(`🔒 පළමුව File ${fileName} හි 'Remove Docket' ඔබන්න (නැතහොත් ඉහළ Edit Mode ON කරන්න).`, true);
+        return;
+      }
+
       currentlyEditingFile = fileName;
-      const fileData = appState.rackFiles[fileName] || { date: '' };
       
+      const headingEl = document.getElementById('date-modal-heading');
+      const hintEl = document.getElementById('date-modal-hint-text');
+      const iconBox = document.getElementById('date-modal-icon-box');
+
+      if (isEditMode) {
+        if (headingEl) headingEl.textContent = "Edit Mode: Fix Docket Date";
+        if (hintEl) hintEl.textContent = "Edit Mode සක්‍රීයයි: මෙම දිනය වෙනස් කළ විට අදාළ ෆයිල් තත්ත්වය එලෙසම පවතී.";
+        if (iconBox) iconBox.className = "p-2.5 bg-emerald-500 text-white rounded-xl font-bold shadow-md";
+      } else {
+        if (headingEl) headingEl.textContent = "Set New Docket Date";
+        if (hintEl) hintEl.textContent = "නව දිනය Save කළ පසු මෙම ෆයිල් එක නැවත Active වී auto-lock වේ.";
+        if (iconBox) iconBox.className = "p-2.5 bg-yellow-400 text-slate-950 rounded-xl font-bold shadow-md";
+      }
+
       document.getElementById('date-modal-file-title').textContent = `File ${fileName} (White Docket)`;
       document.getElementById('modal-date-picker-input').value = fileData.date || formatDateIso(new Date());
       document.getElementById('date-edit-modal').classList.remove('hidden');
@@ -1901,15 +2720,29 @@
       }
 
       const prevDate = appState.rackFiles[currentlyEditingFile].date;
-      recordChangeLog('SET_DATE', `Updated date on File ${currentlyEditingFile} to ${newDate} (was: ${prevDate || 'none'})`);
 
-      appState.rackFiles[currentlyEditingFile].date = newDate;
-      appState.rackFiles[currentlyEditingFile].isCleared = false;
+      if (isEditMode) {
+        recordChangeLog('EDIT_MODE_DATE', `[Edit Mode] Fixed date on File ${currentlyEditingFile}: ${prevDate || 'none'} → ${newDate}`);
+        appState.rackFiles[currentlyEditingFile].date = newDate;
+
+        if (Array.isArray(appState.stagingQueue)) {
+          for (let i = appState.stagingQueue.length - 1; i >= 0; i--) {
+            if (appState.stagingQueue[i].fileNo === currentlyEditingFile && appState.stagingQueue[i].date === prevDate) {
+              appState.stagingQueue[i].date = newDate;
+              break;
+            }
+          }
+        }
+      } else {
+        recordChangeLog('SET_DATE', `Set new docket date on File ${currentlyEditingFile} to ${newDate} (was: ${prevDate || 'none'})`);
+        appState.rackFiles[currentlyEditingFile].date = newDate;
+        appState.rackFiles[currentlyEditingFile].isCleared = false;
+      }
 
       persistState();
       renderFileRack();
       closeDateEditModal();
-      showToast(`Date for File ${currentlyEditingFile} updated to ${newDate}.`);
+      showToast(`Date for File ${currentlyEditingFile} saved as ${newDate}.`);
     }
 
     function toggleRemoveDocket(fileName) {
@@ -1927,6 +2760,11 @@
 
         if (!appState.stagingQueue) appState.stagingQueue = [];
         appState.stagingQueue.push(queuedItem);
+
+        // Record completion day when the docket removal reaches target limit
+        if (appState.stagingQueue.length >= (appState.boxLimit || 12)) {
+          appState.docketsCompletedDate = formatDateIso(new Date());
+        }
 
         file.isCleared = true;
         recordChangeLog('REMOVE_DOCKET', `Removed white docket from File ${fileName} [Date: ${docketDate}] -> Added to Box Queue`);
@@ -1957,10 +2795,14 @@
         }
       });
 
+      if (appState.stagingQueue.length >= (appState.boxLimit || 12)) {
+        appState.docketsCompletedDate = formatDateIso(new Date());
+      }
+
       recordChangeLog('CLEAR_ALL', `Cleared all available files to Box Queue (Total in queue: ${appState.stagingQueue.length})`);
       persistState();
       renderFileRack();
-      showToast("All 12 files added to Box Queue!");
+      showToast("All available files added to Box Queue!");
     }
 
     function updateRackStatusMetrics() {
@@ -2011,12 +2853,12 @@
       showToast(`Target box capacity set to ${num} dockets!`);
     }
 
-    // Modal Dialog: Archive Box
+    // ========================================================
+    // MODAL DIALOG: ARCHIVE BOX & DYNAMIC DATE RANGE SYNC
+    // ========================================================
     function openArchiveModal() {
       const modal = document.getElementById('archive-modal');
       const boxNumInput = document.getElementById('modal-box-number');
-      const fromInput = document.getElementById('modal-box-from');
-      const toInput = document.getElementById('modal-box-to');
       const storeDateInput = document.getElementById('modal-box-store-date');
       const storedByInput = document.getElementById('modal-box-stored-by');
 
@@ -2026,22 +2868,12 @@
 
       storedByInput.value = appState.lastStoredBy || '';
 
-      const queue = appState.stagingQueue || [];
-      let sortedDates = [];
-
-      if (queue.length > 0) {
-        sortedDates = queue.map(q => q.date).filter(Boolean).sort();
-      } else {
-        sortedDates = FILE_NAMES.map(fn => appState.rackFiles[fn]?.date).filter(Boolean).sort();
-      }
-
       const todayIso = formatDateIso(new Date());
-      fromInput.value = sortedDates[0] || todayIso;
-      toInput.value = sortedDates[sortedDates.length - 1] || todayIso;
       storeDateInput.value = todayIso;
 
       updateModalExpiryCalculation();
       populateModalChecklist();
+      recalculateModalDateRangeFromChecklist();
 
       modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -2070,11 +2902,18 @@
       const queue = appState.stagingQueue || [];
 
       if (queue.length > 0) {
-        queue.forEach((item) => {
+        // Sort checklist chronologically so user sees earliest-to-latest clearly
+        const sortedQueue = [...queue].sort((a, b) => {
+          const dateCmp = (a.date || '').localeCompare(b.date || '');
+          if (dateCmp !== 0) return dateCmp;
+          return (a.fileNo || '').localeCompare(b.fileNo || '');
+        });
+
+        sortedQueue.forEach((item) => {
           const label = document.createElement('label');
           label.className = "flex items-center gap-1.5 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-slate-700 dark:text-slate-300";
           label.innerHTML = `
-            <input type="checkbox" name="box-checklist-item" data-queue-id="${item.id}" data-file-no="${item.fileNo}" data-date="${item.date}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
+            <input type="checkbox" name="box-checklist-item" onchange="recalculateModalDateRangeFromChecklist()" data-queue-id="${item.id}" data-file-no="${item.fileNo}" data-date="${item.date}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
             <span class="font-mono font-bold text-slate-900 dark:text-white">File ${item.fileNo}</span>
             <span class="text-[10px] text-slate-500 font-mono truncate">${item.date}</span>
           `;
@@ -2086,7 +2925,7 @@
           const label = document.createElement('label');
           label.className = "flex items-center gap-1.5 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-slate-700 dark:text-slate-300";
           label.innerHTML = `
-            <input type="checkbox" name="box-checklist-item" data-file-no="${fn}" data-date="${item.date || ''}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
+            <input type="checkbox" name="box-checklist-item" onchange="recalculateModalDateRangeFromChecklist()" data-file-no="${fn}" data-date="${item.date || ''}" checked class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer">
             <span class="font-mono font-bold text-slate-900 dark:text-white">${fn}</span>
             <span class="text-[10px] text-slate-500 font-mono truncate">${item.date ? item.date.slice(5) : '--'}</span>
           `;
@@ -2095,13 +2934,60 @@
       }
     }
 
+    // Dynamically update From Date (earliest checked docket)
+    // and To Date (අවසාන දිනය = completion day / today's date when docket removal is completed!)
+    function recalculateModalDateRangeFromChecklist() {
+      const fromInput = document.getElementById('modal-box-from');
+      const toInput = document.getElementById('modal-box-to');
+      const toBadge = document.getElementById('modal-to-date-badge');
+      if (!fromInput || !toInput) return;
+
+      const allCheckboxes = Array.from(document.querySelectorAll('input[name="box-checklist-item"]'));
+      const checkedBoxes = allCheckboxes.filter(cb => cb.checked);
+      const checkedDates = checkedBoxes
+        .map(cb => cb.dataset.date)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+
+      const todayIso = formatDateIso(new Date());
+      const completionDay = appState.docketsCompletedDate || todayIso;
+
+      if (checkedDates.length > 0) {
+        fromInput.value = checkedDates[0];
+      } else {
+        fromInput.value = '';
+      }
+
+      const isChecklistCompleted = allCheckboxes.length > 0 && checkedBoxes.length === allCheckboxes.length;
+
+      if (isChecklistCompleted) {
+        toInput.value = completionDay;
+        toInput.classList.add('border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30');
+        if (toBadge) {
+          toBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700";
+          toBadge.textContent = "✓ සම්පූර්ණ වූ දිනය";
+        }
+      } else {
+        toInput.value = '';
+        toInput.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30');
+        if (toBadge) {
+          toBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700";
+          toBadge.textContent = `සම්පූර්ණ වූ පසු අද දිනය වැටේ (${checkedBoxes.length}/${allCheckboxes.length})`;
+        }
+      }
+    }
+
     function toggleCheckAllChecklist() {
       const checkboxes = document.querySelectorAll('input[name="box-checklist-item"]');
       const allChecked = Array.from(checkboxes).every(c => c.checked);
       checkboxes.forEach(c => c.checked = !allChecked);
+      recalculateModalDateRangeFromChecklist();
     }
 
-    // Confirm Archive Box (Archives the checked removed dockets so A4 Print prints those exact dates!)
+    // Confirm Archive Box
+    // - Sorts archived dockets chronologically (smallest date to largest date)
+    // - Sets To Date to the completion day (today's date) when not manually overridden
+    // - Does NOT auto-overwrite or shift all 12 files on the File Rack!
     function confirmArchiveBox() {
       const boxId = document.getElementById('modal-box-number').value.trim();
       const storedBy = document.getElementById('modal-box-stored-by').value.trim() || 'SAP Officer';
@@ -2116,7 +3002,6 @@
         return;
       }
 
-      // Collect checked items from the checklist
       const checkedBoxes = Array.from(document.querySelectorAll('input[name="box-checklist-item"]:checked'));
       if (checkedBoxes.length === 0) {
         showToast("Please select at least 1 docket from the checklist to archive!", true);
@@ -2129,7 +3014,6 @@
 
       if (queue.length > 0) {
         archivedDockets = JSON.parse(JSON.stringify(queue.filter(q => checkedQueueIds.has(q.id))));
-        // Keep any unchecked dockets in the queue for the next box
         appState.stagingQueue = queue.filter(q => !checkedQueueIds.has(q.id));
       } else {
         archivedDockets = checkedBoxes.map((cb, idx) => ({
@@ -2140,14 +3024,25 @@
         }));
       }
 
-      // Ensure From Date & To Date reflect the archived dockets if not manually overridden
-      const docketDates = archivedDockets.map(d => d.date).filter(Boolean).sort();
-      if (docketDates.length > 0) {
-        if (!fromDate) fromDate = docketDates[0];
-        if (!toDate) toDate = docketDates[docketDates.length - 1];
+      // Sort archived dockets chronologically from smallest/earliest date to largest/latest date
+      archivedDockets.sort((a, b) => {
+        const dateCmp = (a.date || '').localeCompare(b.date || '');
+        if (dateCmp !== 0) return dateCmp;
+        return (a.fileNo || '').localeCompare(b.fileNo || '');
+      });
+
+      const docketDates = archivedDockets.map(d => d.date).filter(Boolean);
+      if (docketDates.length > 0 && !fromDate) {
+        fromDate = docketDates[0];
+      }
+      if (!toDate) {
+        toDate = appState.docketsCompletedDate || formatDateIso(new Date());
       }
 
       appState.lastStoredBy = storedBy;
+      if ((appState.stagingQueue || []).length === 0) {
+        appState.docketsCompletedDate = '';
+      }
 
       const snapshot = JSON.parse(JSON.stringify(appState.rackFiles));
 
@@ -2168,8 +3063,6 @@
       appState.boxes.unshift(newBox);
       appState.selectedPrintBoxId = boxId;
 
-      shiftRackForNewCycle();
-
       persistState();
       closeArchiveModal();
       renderBoxes();
@@ -2179,21 +3072,6 @@
 
       showToast(`Box ${boxId} archived successfully by ${storedBy}! (${archivedDockets.length} dockets)`);
       switchTab('archive');
-    }
-
-    function shiftRackForNewCycle() {
-      const lastDateStr = appState.rackFiles["1-12"]?.date;
-      const baseDate = lastDateStr ? new Date(lastDateStr) : new Date();
-
-      FILE_NAMES.forEach((fn, idx) => {
-        const d = new Date(baseDate);
-        d.setDate(baseDate.getDate() + (idx + 1));
-        appState.rackFiles[fn] = {
-          date: formatDateIso(d),
-          isCleared: false,
-          notes: "Next rolling batch"
-        };
-      });
     }
 
     // Render Box Archive
@@ -2327,7 +3205,7 @@
               </div>
 
               <div class="flex items-center justify-between">
-                <span class="${isExpired ? 'text-red-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">White Docket Dates:</span>
+                <span class="${isExpired ? 'text-red-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">From / Completed Date:</span>
                 <span class="font-bold font-mono ${isExpired ? 'text-white' : 'text-slate-800 dark:text-slate-200'}">${box.fromDate || '--'} to ${box.toDate || '--'}</span>
               </div>
 
@@ -2408,7 +3286,7 @@
       showToast(`Box ${pendingDiscardBoxId} has been rejected & removed.`);
     }
 
-    // Print Preview (Displays the exact Removed & Boxed Docket Dates!)
+    // Print Preview (Displays Removed & Boxed Dockets sorted chronologically from smallest date to largest date!)
     function populatePrintBoxSelector() {
       const select = document.getElementById('print-box-selector');
       if (!select) return;
@@ -2442,8 +3320,17 @@
 
       if (!box) return;
 
-      const boxedDockets = Array.isArray(box.dockets) && box.dockets.length > 0 ? box.dockets : null;
-      const totalCount = boxedDockets ? boxedDockets.length : 12;
+      const rawDockets = Array.isArray(box.dockets) && box.dockets.length > 0 ? box.dockets : null;
+      // Sort chronologically from smallest/earliest date to largest/latest date
+      const sortedDockets = rawDockets
+        ? [...rawDockets].sort((a, b) => {
+            const dateCmp = (a.date || '').localeCompare(b.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (a.fileNo || '').localeCompare(b.fileNo || '');
+          })
+        : null;
+
+      const totalCount = sortedDockets ? sortedDockets.length : 12;
 
       document.getElementById('print-box-id').textContent = box.id;
       document.getElementById('print-barcode-text').textContent = box.id;
@@ -2452,15 +3339,18 @@
       document.getElementById('print-stored-by').textContent = box.storedBy || 'SAP Team Officer';
       document.getElementById('print-sig-officer').textContent = box.storedBy || 'SAP Officer';
       document.getElementById('print-expiry-date').textContent = formatDateDisplay(box.expiryDate);
-      document.getElementById('print-coverage-range').textContent = `${box.fromDate || 'N/A'} TO ${box.toDate || 'N/A'} (${totalCount} DOCKETS BUNDLE)`;
+
+      const displayFrom = box.fromDate || (sortedDockets?.[0]?.date) || 'N/A';
+      const displayTo = box.toDate || (sortedDockets?.[sortedDockets.length - 1]?.date) || 'N/A';
+      document.getElementById('print-coverage-range').textContent = `${displayFrom} TO ${displayTo} (${totalCount} DOCKETS BUNDLE)`;
 
       const table = document.getElementById('print-breakdown-table');
       table.innerHTML = '';
 
-      if (boxedDockets) {
-        const mid = Math.ceil(boxedDockets.length / 2);
-        const leftItems = boxedDockets.slice(0, mid);
-        const rightItems = boxedDockets.slice(mid);
+      if (sortedDockets) {
+        const mid = Math.ceil(sortedDockets.length / 2);
+        const leftItems = sortedDockets.slice(0, mid);
+        const rightItems = sortedDockets.slice(mid);
 
         let col1Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
         col1Html += `<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (1 TO ${leftItems.length})</div>`;
@@ -2475,7 +3365,7 @@
         col1Html += '</div>';
 
         let col2Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
-        col2Html += `<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (${rightItems.length > 0 ? (mid + 1) + ' TO ' + boxedDockets.length : 'NONE'})</div>`;
+        col2Html += `<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (${rightItems.length > 0 ? (mid + 1) + ' TO ' + sortedDockets.length : 'NONE'})</div>`;
         if (rightItems.length === 0) {
           col2Html += '<div class="text-slate-400 italic py-1">—</div>';
         } else {
@@ -2492,32 +3382,33 @@
 
         table.innerHTML = col1Html + col2Html;
       } else {
-        // Fallback for legacy boxes without dockets array
         const snap = box.filesSnapshot || appState.rackFiles;
+        const legacyItems = FILE_NAMES.map(fn => ({
+          fileNo: fn,
+          date: snap[fn]?.date || 'None'
+        })).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
         let col1Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
-        col1Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">FILES 1-01 TO 1-06</div>';
+        col1Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (1 TO 6)</div>';
         for (let i = 0; i < 6; i++) {
-          const fn = FILE_NAMES[i];
-          const dt = snap[fn]?.date || 'None';
+          const item = legacyItems[i];
           col1Html += `
             <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
-              <span class="font-black font-mono">FILE ${fn}:</span>
-              <span class="font-mono text-slate-800 font-semibold">${dt}</span>
+              <span class="font-black font-mono">#${i + 1} (FILE ${item.fileNo}):</span>
+              <span class="font-mono text-slate-800 font-semibold">${item.date}</span>
             </div>
           `;
         }
         col1Html += '</div>';
 
         let col2Html = '<div class="space-y-1.5 p-2 bg-slate-50 border border-slate-300 rounded">';
-        col2Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">FILES 1-07 TO 1-12</div>';
+        col2Html += '<div class="font-bold text-[10px] text-slate-500 uppercase border-b border-slate-300 pb-0.5">BOXED DOCKETS (7 TO 12)</div>';
         for (let i = 6; i < 12; i++) {
-          const fn = FILE_NAMES[i];
-          const dt = snap[fn]?.date || 'None';
+          const item = legacyItems[i];
           col2Html += `
             <div class="flex justify-between items-center py-0.5 border-b border-dashed border-slate-200">
-              <span class="font-black font-mono">FILE ${fn}:</span>
-              <span class="font-mono text-slate-800 font-semibold">${dt}</span>
+              <span class="font-black font-mono">#${i + 1} (FILE ${item.fileNo}):</span>
+              <span class="font-mono text-slate-800 font-semibold">${item.date}</span>
             </div>
           `;
         }
@@ -2527,16 +3418,16 @@
       }
     }
 
-    // Persist State (Local Storage + Debounced Single-File OneDrive Sync if connected)
+    // Persist State
     function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      hasUnsavedOneDriveChanges = true;
-      flashAutoSaveIndicator();
+      hasUnsavedGitHubChanges = true;
+      updateSyncTimeDisplay(true);
 
-      if (oneDriveFileHandle && navigator.onLine) {
-        scheduleOneDriveSave();
+      if (ghIsConnected && ghConfig.token && navigator.onLine) {
+        scheduleGitHubSave();
       } else {
-        updateOneDriveUI();
+        updateGitHubUI();
       }
     }
 
@@ -2614,17 +3505,30 @@
 
     window.onload = function() {
       initializeDefaultState();
+      loadSavedGitHubConfig();
       applySavedTheme();
 
       const limitInput = document.getElementById('box-limit-input');
       if (limitInput) limitInput.value = appState.boxLimit || 12;
 
+      updateEditModeUI();
       renderFileRack();
       renderBoxes();
       populatePrintBoxSelector();
       loadBoxToPrintPreview();
-      updateOneDriveUI();
+      updateInternetOnlineStatus();
+      updateSyncTimeDisplay(false);
+      updateGitHubUI();
       updateChangeLogBadges();
+      updateUndoRedoButtons();
+
+      // Auto-connect to GitHub Cloud DB if previously configured with token
+      if (ghConfig.autoConnect && ghConfig.owner && ghConfig.repo && ghConfig.token && navigator.onLine) {
+        connectGitHubSync(true);
+      }
+
+      // Periodic real-time online status check every 5 seconds
+      setInterval(updateInternetOnlineStatus, 5000);
 
       document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
 
