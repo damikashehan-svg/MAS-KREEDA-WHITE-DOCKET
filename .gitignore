@@ -1,0 +1,8 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Keep original local OneDrive version out of GitHub Pages repo
+MAS_Kreeda_SAP_White_Docket_System_v6-5.html
